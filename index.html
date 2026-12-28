@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Patient-level scRNA benchmark</title>
+<meta name="claude:search" content="A standardized benchmark of methods that predict a patient-level label, such as treatment response or disease severity, from single-cell RNA-seq. The page has an animated opening, a sortable leaderboard with one dot per cohort, a method by cohort heatmap, cards describing each cohort, and findings on foundation models, multiple-instance learning and pseudobulk. Dark indigo and pink, in the style of a stained tissue slide.">
+<meta name="description" content="A standardized benchmark of methods that predict a patient-level label, such as treatment response or disease severity, from single-cell RNA-seq.">
+<meta property="og:title" content="Patient-level scRNA benchmark">
+<meta property="og:description" content="A standardized benchmark for patient-level prediction from single-cell RNA-seq.">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=Figtree:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE   work that has to travel: a results desk for a research community, with one staged opening
+   IDEA    a stained tissue slide: hematoxylin indigo and eosin pink; every patient is a cloud of cells that becomes one point
+   PICTURE the opening canvas: cell clouds condense into patients and line up on a score axis; below, one dot per cohort per method
+   COLOUR  white ground, hematoxylin ink, eosin accent; teal, amber and slate only to tell method families apart
+   TYPE    Bricolage Grotesque for display, Figtree for text, JetBrains Mono for figures
+   LAYOUT  full-bleed indigo opening with the title at left over the canvas; then full-width bands, 1240px content, tables scroll in their own box */
+:root{
+  --bg:#ffffff; --ink:#1c1640; --muted:#5b5678; --line:#e3dff0; --surface:#f5f3fb; --surface2:#ebe7f7;
+  --eosin:#d93a74; --hema:#4733a6; --teal:#0b8a85; --amber:#b86e0a; --slate:#667085;
+  --hero:#21175a; --hero2:#2f2280; --hero-ink:#f4f1ff; --hero-muted:#c3bbec;
+  --display:"Bricolage Grotesque","Arial Narrow",system-ui,sans-serif; --body:"Figtree",system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#110d29; --ink:#edeafa; --muted:#aaa3cb; --line:#2b2452; --surface:#19133a; --surface2:#231b4d;
+  --eosin:#ff6f9f; --hema:#a596ff; --teal:#3ccbc3; --amber:#f0a840; --slate:#9aa3b5;
+  --hero:#170f45; --hero2:#241a66; color-scheme:dark; } }
+:root[data-theme="dark"]{
+  --bg:#110d29; --ink:#edeafa; --muted:#aaa3cb; --line:#2b2452; --surface:#19133a; --surface2:#231b4d;
+  --eosin:#ff6f9f; --hema:#a596ff; --teal:#3ccbc3; --amber:#f0a840; --slate:#9aa3b5;
+  --hero:#170f45; --hero2:#241a66; color-scheme:dark; }
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--body);-webkit-font-smoothing:antialiased}
+.wrap{max-width:1240px;margin:0 auto;padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;letter-spacing:-.02em;line-height:1.05}
+h2{font-size:clamp(28px,4vw,44px);font-weight:800}
+h3{font-size:20px;font-weight:600;line-height:1.2}
+p{margin:0}
+a{color:var(--hema)}
+.num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.lede{font-size:18px;color:var(--muted);max-width:68ch}
+section{padding-block:64px}
+section + section{border-top:1px solid var(--line)}
+.head{display:grid;gap:14px;margin-bottom:28px}
+
+/* opening */
+.hero{background:radial-gradient(120% 90% at 85% 10%,var(--hero2),var(--hero) 60%);color:var(--hero-ink);position:relative;overflow:hidden}
+.hero canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hero .wrap{position:relative;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);grid-template-rows:1fr auto;gap:24px;min-height:640px;padding-block:48px 28px}
+.hero .copy{display:grid;gap:18px;align-content:start;min-width:0;grid-column:1;grid-row:1}
+.hero .stage{grid-column:2;grid-row:1}
+.hero .pitch{font-size:20px;line-height:1.35;max-width:none}
+.cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
+.btn{font:600 15px/1 var(--body);text-decoration:none;color:var(--hero-ink);border:1px solid rgba(255,255,255,.38);border-radius:999px;padding:12px 20px;transition:background .15s,border-color .15s}
+.btn:hover{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.7)}
+.btn.go{background:#ff8fb6;border-color:#ff8fb6;color:#21175a}
+.btn.go:hover{background:#ffa9c7;border-color:#ffa9c7}
+.stg{list-style:none;margin:0 0 10px;padding:0;display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;font:600 11px/1 var(--mono);letter-spacing:.02em}
+.stg li{padding:5px 9px;border-radius:999px;border:1px solid rgba(255,255,255,.2);color:var(--hero-muted);opacity:.7}
+.stg li.on{background:rgba(255,143,182,.18);border-color:#ff8fb6;color:#ffd3e2;opacity:1}
+.kicker{font-family:var(--mono);font-size:13px;color:var(--hero-muted);letter-spacing:.02em}
+.hero h1{font-size:clamp(32px,4vw,52px);font-weight:800}
+.hero h1 em{font-style:normal;color:#ff8fb6}
+.hero p{color:var(--hero-muted);font-size:17px;max-width:50ch}
+.hero p strong{color:var(--hero-ink);font-weight:600}
+.stage{min-height:420px}
+.caption{position:absolute;right:max(5vw,16px);bottom:112px;font-family:var(--mono);font-size:13px;color:var(--hero-muted);text-align:right}
+.caption b{display:block;font-family:var(--display);font-size:34px;line-height:1;color:var(--hero-ink);font-weight:800}
+.stats{grid-column:1/-1;grid-row:2;align-self:end;display:flex;flex-wrap:wrap;gap:10px 36px;padding-top:18px;border-top:1px solid rgba(255,255,255,.18)}
+.stats div{display:grid}
+.stats b{font-family:var(--display);font-size:30px;font-weight:800;line-height:1.1}
+.stats span{font-size:13px;color:var(--hero-muted)}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;gap:22px;overflow-x:auto;white-space:nowrap;padding-block:12px;font-size:14px;font-weight:600}
+nav a{color:var(--muted);text-decoration:none}
+nav a:hover,nav a:focus-visible{color:var(--eosin)}
+section,header{scroll-margin-top:46px}
+:focus-visible{outline:2px solid var(--eosin);outline-offset:2px}
+
+#why .why{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px}
+#why .why div{display:grid;gap:8px;align-content:start;min-width:0;border-top:3px solid var(--eosin);padding-top:16px}
+#why .why b{font-family:var(--mono);font-size:13px;color:var(--eosin)}
+#why .why p{color:var(--muted);font-size:15px}
+@media (max-width:760px){ #why .why{grid-template-columns:minmax(0,1fr)} }
+/* protocol */
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.steps div{padding:22px;display:grid;gap:8px;align-content:start;min-width:0;background:var(--surface)}
+.steps div + div{border-left:1px solid var(--line)}
+.steps b{font-family:var(--mono);font-size:13px;color:var(--eosin)}
+.steps p{color:var(--muted);font-size:15px}
+
+/* controls */
+.controls{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:end;margin-bottom:18px}
+.controls label{display:grid;gap:4px;font-size:13px;color:var(--muted);font-weight:600}
+select,input[type=search]{font:inherit;font-size:14px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:0 10px;height:38px;min-width:0;max-width:100%}
+.controls .chips{flex-basis:100%}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font:inherit;font-size:13px;font-weight:600;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:6px 12px;cursor:pointer;display:inline-flex;align-items:center;gap:7px}
+.chip i{width:10px;height:10px;border-radius:50%;background:var(--c,var(--slate))}
+.chip[aria-pressed="false"]{color:var(--muted);background:var(--surface)}
+.chip[aria-pressed="false"] i{background:transparent;box-shadow:inset 0 0 0 2px var(--c,var(--slate))}
+.chip:hover{border-color:var(--eosin)}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:14px}
+table{border-collapse:collapse;width:100%;min-width:1040px;font-size:14px}
+th{font-size:12px;font-weight:700;color:var(--muted);text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);background:var(--surface);white-space:nowrap;position:sticky;top:0}
+th button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;font-weight:700}
+th button[aria-sort]{color:var(--eosin)}
+th small{display:block;font-weight:500;font-size:11px}
+#ths span{display:block} #ths svg{display:block;margin-top:2px}
+.legend svg{flex:none} .legend .sw{width:12px;height:12px;border-radius:3px;display:block}
+.notes{display:grid;gap:6px} .notes b{color:var(--ink);font-weight:600}
+td{padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr:last-child td{border-bottom:0}
+tbody tr:hover{background:var(--surface)}
+td.r,th.r{text-align:right}
+.mname{display:grid;gap:1px;width:262px;max-width:262px}
+.mname b,.mname span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mname span{display:block}
+.mname span .dot{display:inline-block;margin-right:6px}
+.more{font:inherit;font-weight:600;font-size:14px;margin-top:14px;padding:9px 16px;border-radius:999px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer}
+.mname b{font-weight:600}
+.mname span{font-size:12px;color:var(--muted)}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--c);flex:none}
+.ref td:first-child{box-shadow:inset 3px 0 0 var(--ink)}
+.note{font-size:13px;color:var(--muted);margin-top:12px;max-width:90ch}
+svg text{font-family:var(--mono);font-size:10px;fill:var(--muted)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--muted);margin-bottom:10px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+
+/* heatmap */
+.heat{display:grid;gap:1px;min-width:900px;padding:12px;font-size:12px}
+.heat .rl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:10px;display:flex;align-items:center;gap:6px;height:20px}
+.heat .cl{writing-mode:vertical-rl;transform:rotate(180deg);height:130px;font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;justify-self:center}
+.heat .cell{height:20px;border-radius:2px}
+.scale{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);margin-top:10px}
+.scale i{display:block;width:180px;height:10px;border-radius:5px}
+
+/* cohorts */
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:16px}
+.card{border:1px solid var(--line);border-radius:14px;padding:18px;display:grid;gap:10px;align-content:start;min-width:0;background:var(--bg)}
+.card.flag{background:var(--surface)}
+.card h3{font-size:18px}
+.card .dis{font-size:14px;color:var(--muted)}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tag{font-size:12px;font-weight:600;border-radius:6px;padding:2px 8px;background:var(--surface2);color:var(--ink)}
+.tag.warn{background:transparent;border:1px solid var(--amber);color:var(--amber)}
+.bal{display:flex;height:8px;border-radius:4px;overflow:hidden;gap:2px}
+.bal i{display:block;height:100%}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;font-size:13px}
+.kv dt{color:var(--muted)} .kv dd{margin:0}
+.card .cite{font-size:12px;color:var(--muted);overflow-wrap:anywhere}
+.card .why{font-size:13px;color:var(--amber)}
+
+/* findings */
+.finds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.find{border:1px solid var(--line);border-radius:14px;padding:22px;display:grid;gap:12px;align-content:start;min-width:0}
+.find .big{font-family:var(--display);font-weight:800;font-size:44px;line-height:1;color:var(--eosin)}
+.find p{color:var(--muted);font-size:15px}
+.find h3{font-size:22px}
+.find.wide{grid-column:1/-1} .find.wide p{max-width:84ch}
+.finds{grid-auto-flow:dense}
+.chart{display:grid;gap:10px;margin-top:4px;min-width:0}
+.chart .cap,.find .chart .cap{font-size:12px;color:var(--muted);line-height:1.4}
+.bars{display:grid;grid-template-columns:fit-content(46%) minmax(60px,1fr) auto;gap:7px 10px;align-items:center;font-size:12.5px;line-height:1.2}
+.bars .bl{text-align:right;min-width:0;overflow-wrap:anywhere}
+.bars .num{font-size:12px}
+.bars .bt{position:relative;height:14px;display:block}
+.bars .bt i{display:block;height:100%;border-radius:3px;background:var(--c);opacity:.9}
+.bars .bt u{position:absolute;top:-4px;bottom:-4px;width:0;border-left:1.5px dashed var(--ink);text-decoration:none}
+.bars.db .bt{margin:0 7px}
+.bars.db .bt i{position:absolute;top:5.5px;height:3px;opacity:.5}
+.bars.db .bt b{position:absolute;top:1px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:var(--c);box-sizing:border-box}
+.bars.db .bt b.o{background:var(--bg);border:2px solid var(--c)}
+.limits{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 32px;padding:0;margin:0;list-style:none}
+.limits li{padding-left:18px;position:relative;color:var(--muted);font-size:15px}
+.limits li::before{content:"";position:absolute;left:0;top:.62em;width:8px;height:2px;background:var(--amber)}
+pre{margin:0;overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;font:13px/1.5 var(--mono)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:start}
+footer{padding-block:28px 48px;color:var(--muted);font-size:13px;border-top:1px solid var(--line)}
+#tip{position:fixed;z-index:20;pointer-events:none;background:var(--ink);color:var(--bg);font-size:12px;line-height:1.4;padding:7px 10px;border-radius:8px;max-width:280px}
+#tip b{font-family:var(--mono)}
+
+.wide{max-width:1520px}
+.mbtn{font:inherit;text-align:left;background:none;border:0;padding:0;color:inherit;cursor:pointer;display:grid;gap:1px;width:300px;max-width:300px}
+.mbtn b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
+.mbtn:hover b{text-decoration-color:var(--eosin)}
+.mbtn span{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mbtn .dot{display:inline-block;margin-right:6px}
+.mbtn .badge,h3 .badge{color:#fff}
+:root[data-theme="dark"] .mbtn .badge,:root[data-theme="dark"] h3 .badge{color:#21175a}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .mbtn .badge,:root:not([data-theme="light"]) h3 .badge{color:#21175a} }
+.badge{display:inline-block;text-decoration:none;font:700 10px/1 var(--mono);letter-spacing:.04em;background:var(--eosin);color:#fff;border-radius:4px;padding:3px 6px;margin-left:8px;vertical-align:middle;position:relative;top:-1px}
+:root[data-theme="dark"] .badge{color:#21175a}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .badge{color:#21175a} }
+tr.prop{background:color-mix(in srgb,var(--eosin) 9%,transparent)}
+tr.prop td:first-child{box-shadow:inset 4px 0 0 var(--eosin)}
+.aucbar{display:flex;align-items:center;gap:10px;justify-content:flex-end}
+.aucbar i{display:block;height:8px;border-radius:4px;background:var(--c)}
+.aucbar .trk{width:120px;height:8px;border-radius:4px;background:var(--surface2);display:flex}
+.big3{font-family:var(--mono);font-weight:600;font-size:15px}
+.h2h{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,3fr);gap:28px;align-items:start}
+.hm{display:grid;gap:2px;font-size:12px;min-width:500px}
+.hm .hl{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:8px;line-height:34px}
+.hm .hl .dot{display:inline-block;margin-right:6px}
+.hm .ht{font-size:11px;color:var(--muted);text-align:center;align-self:end;padding-bottom:4px;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;line-height:1.2}
+.hm button{font:600 12px/1 var(--mono);border:0;border-radius:4px;height:34px;cursor:pointer;color:var(--ink)}
+.hm button[aria-pressed="true"]{outline:2px solid var(--ink);outline-offset:1px}
+.hm .self{height:34px;border-radius:4px;background:var(--surface)}
+.duel{border:1px solid var(--line);border-radius:14px;padding:18px;display:grid;gap:10px}
+.duel p{font-size:14px;color:var(--muted)}
+.duel b.n{font-family:var(--display);font-size:30px;font-weight:800;color:var(--ink);display:block;line-height:1.1}
+dialog{border:1px solid var(--line);border-radius:16px;padding:0;background:var(--bg);color:var(--ink);width:min(760px,calc(100vw - 24px));max-height:min(86vh,900px)}
+dialog::backdrop{background:rgba(20,14,50,.55)}
+.dl{padding:24px;display:grid;gap:14px}
+.dl h3{font-size:26px;font-weight:800}
+#lb tr.none td{padding:22px 12px;color:var(--muted)}
+.dl h3{padding-right:84px}
+dialog .x{position:sticky;top:12px;float:right;z-index:1;margin:12px 12px -60px 0;font:inherit;font-weight:700;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:6px 12px;cursor:pointer}
+.dl p{font-size:15px}
+.dl .facts{display:flex;flex-wrap:wrap;gap:8px 26px}
+.dl .facts div{display:grid} .dl .facts b{font-family:var(--display);font-size:24px;font-weight:800} .dl .facts span{font-size:12px;color:var(--muted)}
+.dl ul{margin:0;padding-left:18px;font-size:14px}
+.rowsc{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr) auto;gap:4px 10px;align-items:center;font-size:13px}
+.rowsc .t{height:10px;border-radius:5px;background:var(--surface2);position:relative}
+.rowsc .t i{position:absolute;left:0;top:0;height:100%;border-radius:5px;background:var(--c)}
+.rowsc .t u{position:absolute;top:-3px;width:2px;height:16px;background:var(--ink)}
+.land{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:32px;align-items:start;margin-bottom:36px}
+.arow{display:grid;grid-template-columns:150px minmax(0,1fr);gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.arow > b{font-size:14px} .arow > b span{display:block;font-weight:400;font-size:12px;color:var(--muted)}
+.bub{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.bub i{display:grid;place-items:center;border-radius:50%;font:600 11px/1 var(--mono);color:#fff;background:var(--c);cursor:default}
+.bub i.hollow{background:transparent;box-shadow:inset 0 0 0 2px var(--slate);color:var(--ink)}
+.tally{display:grid;gap:18px}
+.tally h3{font-size:16px;margin-bottom:6px}
+.trow{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr) auto;gap:8px;align-items:center;font-size:13px;padding:2px 0}
+.trow i{display:block;height:10px;border-radius:5px;background:var(--hema);opacity:.8}
+.capline{grid-column:2;grid-row:1;align-self:end;justify-self:end;position:relative;text-align:right;color:var(--hero-muted);font-size:13px;line-height:1.45;max-width:min(520px,100%)}
+.capline b{display:block;font-family:var(--display);font-size:34px;line-height:1.05;color:var(--hero-ink);font-weight:800}
+.capline span{display:block;text-wrap:balance}
+.capline #capt{color:var(--hero-ink);font-weight:600;margin-top:4px}
+@media (max-width:900px){ .h2h,.land{grid-template-columns:minmax(0,1fr)} }
+@media (max-width:760px){ .hero .copy,.hero .stage,.hero .capline{grid-column:1;grid-row:auto} .hero .wrap{grid-template-rows:none;gap:18px;padding-block:32px 22px} .capline{justify-self:start;text-align:left;max-width:none;min-height:132px} .stg{justify-content:flex-start} .capline b{font-size:28px} .hero p{font-size:16px} .hero .pitch{font-size:18px;max-width:none} .stats{gap:10px 26px} .stats b{font-size:24px} .arow{grid-template-columns:minmax(0,1fr)} }
+@media (max-width:760px){
+  .hero .wrap{grid-template-columns:minmax(0,1fr);min-height:0} .stats{grid-row:auto}
+  .stage{min-height:300px}
+  .caption{bottom:auto;top:auto;position:static;text-align:left;padding:0 max(5vw,16px) 8px}
+  .steps{grid-template-columns:minmax(0,1fr) minmax(0,1fr)} .steps div:nth-child(3){border-left:0} .steps div:nth-child(n+3){border-top:1px solid var(--line)}
+  .finds,.two,.limits{grid-template-columns:minmax(0,1fr)}
+  section{padding-block:44px}
+  .lede{font-size:16px} .find{padding:18px} .find .big{font-size:38px} .find h3{font-size:20px}
+  /* leaderboard rows become cards: rank, name, the two figures, then the cohort strip at full width */
+  #lb{min-width:0;display:block} #lb thead{display:none} #lb tbody{display:block}
+  #lb tr{display:grid;grid-template-columns:26px minmax(0,1fr) auto auto;grid-template-areas:"rk nm nm nm" "rk ar mn co" "st st st st";gap:4px 12px;align-items:baseline;padding:10px 10px 6px;border-bottom:1px solid var(--line)}
+  #lb tr:last-child{border-bottom:0}
+  #lb td{padding:0;border:0;text-align:left} #lb tr.none{display:block}
+  #lb .rk{grid-area:rk;color:var(--muted)} #lb .nm{grid-area:nm;min-width:0} #lb .ar{grid-area:ar} #lb .mn{grid-area:mn} #lb .co{grid-area:co;font-size:12px;color:var(--muted)} #lb .st{grid-area:st}
+  #lb .ar::before{content:"avg rank ";font-size:12px;color:var(--muted)} #lb .mn .aucbar::before{content:"mean";font-size:12px;color:var(--muted)} #lb .co::after{content:" cohorts"}
+  #lb .aucbar{gap:5px} #lb .trk{display:none} #lb .big3{font-size:14px}
+  #lb .st svg{display:block;width:100%;height:auto}
+  .mbtn{width:100%;max-width:none}
+  tr.prop td:first-child,.ref td:first-child{box-shadow:none} tr.prop{box-shadow:inset 4px 0 0 var(--eosin)} tr.ref{box-shadow:inset 3px 0 0 var(--ink)}
+  .hm{min-width:440px}
+  nav .wrap{gap:18px;-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent)}
+}
+@media (max-width:460px){ .steps{grid-template-columns:minmax(0,1fr)} .steps div + div{border-left:0;border-top:1px solid var(--line)} }
+@media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} .btn{transition:none} }
+</style>
+</head>
+<body>
+<header class="hero">
+  <canvas id="cells" aria-hidden="true"></canvas>
+  <div class="wrap">
+    <div class="copy">
+      <h1>A standardized benchmark for <em>patient-level prediction</em> from single-cell RNA-seq</h1>
+      <p class="pitch"><strong>A collaborative open-science effort to push the boundaries of scRNA patient representation.</strong></p>
+      <p>How do you turn thousands of cells into a prediction about a patient? From pseudobulk to foundation models to multiple instance learning, the choices are many and the evidence is scattered. Here, <span id="hC"></span> curated public cohorts and <span id="hM"></span> methods are scored on the same saved folds, so we know what actually works best in practice for patient predictions from scRNA.</p>
+      <div class="cta"><a class="btn go" href="#leaderboard">See the leaderboard</a><a class="btn" href="#join">Add a method</a><a class="btn" href="https://github.com/jacobgil/scrna-patient-representation">GitHub</a></div>
+    </div>
+    <div class="stage"></div>
+    <div class="capline" id="cap"><ol class="stg" id="stg" aria-hidden="true"><li>Cells</li><li>Patients</li><li>One point each</li><li>Prediction</li></ol><b id="capn">&nbsp;</b><span id="capt"></span><span id="caps"></span></div>
+    <div class="stats" id="stats"></div>
+  </div>
+</header>
+<nav aria-label="Sections"><div class="wrap">
+  <a href="#why">Why</a><a href="#leaderboard">Leaderboard</a><a href="#findings">Findings</a><a href="#protocol">Protocol</a><a href="#duels">Head to head</a><a href="#map">Method by cohort</a><a href="#cohorts">Cohorts</a><a href="#limits">Limits</a><a href="#join">Join the effort</a><a href="#cite">Cite</a>
+</div></nav>
+
+<main>
+<section id="why"><div class="wrap">
+  <div class="head"><h2>Why a benchmark for patients, not cells</h2>
+  <p class="lede">Single-cell studies now profile hundreds of patients. The question that matters to a clinician or a trial is about the patient: will this person respond, deteriorate, relapse? Answering it means turning thousands of cells into one representation of a patient and predicting from that.</p></div>
+  <div class="why">
+    <div><b>The task matters</b><h3>A patient is the unit of medicine</h3><p>Response to checkpoint blockade or CAR-T therapy, severity of an infection, progression of a tumour: each is a property of a person, measured once, while the data are a cloud of cells. A good patient representation is what connects single-cell biology to outcomes, to stratifying patients in trials, and to finding which cells carry the signal.</p></div>
+    <div><b>The evidence is scattered</b><h3>Every paper has its own cohorts and splits</h3><p>New methods are usually shown on a handful of cohorts chosen by their authors, with their own labels, preprocessing and splits, against baselines they implemented themselves. The comparisons we found are either unsupervised or cover a few cohorts, so results are hard to line up across papers.</p></div>
+    <div><b>So the question stays open</b><h3>Pseudobulk, attention, or a foundation model?</h3><p>Should you average the cells, count cell types, train a network over the bag of cells, or embed every cell with a pretrained model first? Each has advocates. Without shared cohorts, shared folds and the simple baselines in the same table, the question stays open. This benchmark is built to answer it, and to be extended by anyone.</p></div>
+  </div>
+</div></section>
+
+<section id="leaderboard"><div class="wrap wide">
+  <div class="head">
+    <h2>Leaderboard</h2>
+    <p class="lede">Each dot in a row is one cohort, so you can see whether a method is good everywhere or only somewhere. Cohorts are combined by a method's average rank across them, or by its mean value. Click a method for what it is, how it was run here, and its paper.</p>
+  </div>
+  <div class="controls">
+    <label>Cohorts <select id="set"></select></label>
+    <label>Metric <select id="metric"></select></label>
+    <label>Combine cohorts by <select id="sort"><option value="r">Average rank</option><option value="m">Mean value</option></select></label>
+    <label>Find a method <input type="search" id="q" placeholder="attention, Geneformer, ..."></label>
+    <div class="chips" id="fams" role="group" aria-label="Method families"></div>
+  </div>
+  <div class="legend" id="lbleg" aria-hidden="true">
+    <span><svg width="14" height="14" viewBox="0 0 14 14"><circle cx="7" cy="7" r="5" fill="var(--slate)" fill-opacity=".6"/></svg>one cohort</span>
+    <span><svg width="14" height="14" viewBox="0 0 14 14"><circle cx="7" cy="7" r="4.5" fill="none" stroke="var(--slate)" stroke-width="1.5"/></svg>marked cohort</span>
+    <span><svg width="14" height="14" viewBox="0 0 14 14"><line x1="7" x2="7" y1="1" y2="13" stroke="var(--ink)" stroke-width="2.5" stroke-linecap="round"/></svg>the method's mean</span>
+    <span><svg width="14" height="14" viewBox="0 0 14 14"><line x1="7" x2="7" y1="1" y2="13" stroke="var(--muted)" stroke-dasharray="2 2"/></svg>chance</span>
+  </div>
+  <div class="scroll"><table id="lb"><thead><tr>
+    <th class="r">#</th><th>Method</th><th class="r">Average rank <small>1 is best</small></th><th class="r" id="thm">Mean AUROC</th><th class="r">Cohorts</th><th id="ths">AUROC on each cohort</th>
+  </tr></thead><tbody></tbody></table></div>
+  <button type="button" class="more" id="more" hidden></button>
+  <div class="note notes" id="lbnote"></div>
+</div></section>
+
+<section id="findings"><div class="wrap">
+  <div class="head"><h2>First findings</h2>
+  <p class="lede">Every figure is computed from the results when the page loads. Bars start at 0.50, which is chance. Within a chart, all methods are compared on the same cohorts.</p></div>
+  <div class="finds" id="finds"></div>
+</div></section>
+
+<section id="protocol"><div class="wrap">
+  <div class="head"><h2>One protocol for every method</h2>
+  <p class="lede">Cohorts, labels, preprocessing and splits are fixed here, so that a difference between two rows is a difference between two methods.</p></div>
+  <div class="steps">
+    <div><b>1 Input</b><h3>A bag of cells per patient</h3><p>Counts, 2,000 variable genes, 30 principal components and the authors' cell-type labels where they exist. Gene symbols are harmonised to current HGNC names.</p></div>
+    <div><b>2 Split</b><h3>Patients, never cells</h3><p>20 repeats of stratified 5-fold cross-validation over patients. The folds are saved once per cohort and shared by every method. Fixed representations use all 20 repeats; methods that train a network in every fold use the first 10, and the costliest (tuning or fine-tuning inside each fold) the first 3 to 5.</p></div>
+    <div><b>3 Fit</b><h3>Labels stay in the fold</h3><p>Anything that uses the label is fitted on training patients only: feature selection, fusion weights, tuning, fine-tuning. Label-free steps may see all cells.</p></div>
+    <div><b>4 Score</b><h3>Four metrics, per test fold</h3><p>AUROC, balanced accuracy, average precision and sensitivity at 80% specificity are computed inside every test fold and averaged over folds and repeats. Fixed representations are read out with the same L2 logistic regression.</p></div>
+  </div>
+</div></section>
+
+<section id="duels"><div class="wrap">
+  <div class="head"><h2>Head to head</h2>
+  <p class="lede">The top of the leaderboard, two at a time. Each cell counts the cohorts where the row method scored higher against those where the column method did, on the metric chosen in the leaderboard. Click a cell to see the two methods cohort by cohort.</p></div>
+  <div class="legend"><span><i class="sw" style="background:var(--eosin)"></i>the row method won more cohorts</span><span><i class="sw" style="background:var(--hema)"></i>the column method won more</span></div>
+  <div class="h2h"><div class="scroll" style="padding:12px"><div class="hm" id="hm"></div></div><div class="duel" id="duel"></div></div>
+</div></section>
+
+<section id="map"><div class="wrap">
+  <div class="head"><h2>Method by cohort</h2>
+  <p class="lede">AUROC of the top 30 methods in the current leaderboard view against every cohort, cohorts ordered from hardest to easiest. Whole columns that stay pale are cohorts where nothing finds a signal.</p></div>
+  <div class="scroll"><div class="heat" id="heat"></div></div>
+  <div class="scale"><span class="num">0.50</span><i id="ramp"></i><span class="num">1.00</span><span>AUROC, grey below 0.50, blank where not yet run</span></div>
+</div></section>
+
+<section id="cohorts"><div class="wrap">
+  <div class="head"><h2>The cohorts</h2>
+  <p class="lede">All data are public. Circles are cohorts, sized by number of patients and grouped by disease area. Below, each card says what is predicted, from which tissue, and when the sample was taken relative to treatment; the bar on a card is the split between positive and negative patients.</p></div>
+  <div class="land"><div id="areas"></div><div class="tally" id="tally"></div></div>
+  <div class="controls"><div class="chips" id="groups" role="group" aria-label="Cohort groups"></div></div>
+  <div class="cards" id="cards"></div>
+  <button type="button" class="more" id="morec" hidden></button>
+</div></section>
+
+<section id="limits"><div class="wrap">
+  <div class="head"><h2>Limitations</h2></div>
+  <ul class="limits">
+    <li>Work in progress: not every method covers every cohort yet. The column "Cohorts" says how many each row rests on.</li>
+    <li>Cohorts are small, mostly 20 to 80 patients, and everything is cross-validation on public data. There is no hidden test set.</li>
+    <li>Some cohorts are marked: a technical confound, another caveat written on the card, or no clear signal. The leaderboard can be restricted to cohorts without these marks, and the order of methods changes between these views.</li>
+    <li>Published methods and foundation models are run with our own code, with documented departures from the authors' pipelines. Foundation-model embeddings use at most 500 cells per sample.</li>
+    <li>Label-free steps such as principal components and clustering are fitted on all cells of a cohort. Nothing that uses a label sees a test patient; a shuffled-label test on 6 cohorts gave a mean AUROC of 0.500.</li>
+    <li>Outcomes are reduced to two classes. Calibration and time-to-event are not scored yet.</li>
+  </ul>
+  <p class="note">The full list, with the audit of every foundation-model pipeline, is in the <a href="https://github.com/jacobgil/scrna-patient-representation/tree/main/docs">repository under docs/</a>.</p>
+</div></section>
+
+<section id="cite"><div class="wrap">
+  <div class="two">
+    <div class="head"><h2>How to cite</h2>
+    <p class="lede">If you use the benchmark, its folds or its results, please cite it, and cite the original study of every cohort you report on: each cohort card names its source.</p></div>
+    <pre><code id="bib"></code></pre>
+  </div>
+</div></section>
+
+<section id="join"><div class="wrap">
+  <div class="two">
+    <div class="head"><h2>Join the effort</h2>
+    <p class="lede">This benchmark is designed to grow: every new method and every new cohort adds to a shared picture of what works, when, and why. Bring a method, a cohort, a correction to a label, or a better implementation of a baseline we got wrong. Adding a method takes one function. It receives the training and test patients of a fold and returns a score for each test patient. The saved folds, every method's out-of-fold predictions, the raw results and the cohort converters are in the <a href="https://github.com/jacobgil/scrna-patient-representation">GitHub repository</a>, with step-by-step instructions written for coding agents.</p>
+    <p class="note" id="built"></p></div>
+    <pre><code>def fit_predict(train, test, repeat, fold):
+    """train, test: indices of patients.
+    Return one score per test patient.
+    Fit everything that uses labels on `train` only."""
+    model = fit(bags[train], labels[train])
+    return model.score(bags[test])
+
+# scored on the shared folds of one cohort
+evaluate(cohort, "my_method", fit_predict)</code></pre>
+  </div>
+</div></section>
+</main>
+<footer><div class="wrap">Patient-level single-cell RNA-seq benchmark. All cohorts are public data from their original authors; see each card for the source. Code and results: <a href="https://github.com/jacobgil/scrna-patient-representation">github.com/jacobgil/scrna-patient-representation</a>.</div></footer>
+<dialog id="dlg" aria-labelledby="dlgt"></dialog>
+<div id="tip" hidden></div>
+
+<script src="data.js"></script>
+<script src="hero.js"></script>
+<script>
+"use strict";
+const D = window.DATA, C = D.cohorts, M = D.methods;
+const FAM = { blocks:["From the maintainers","--eosin"], simple:["Simple baselines","--slate"], mil:["Bag-of-cells networks","--amber"], fm:["Foundation models","--hema"], samplerep:["Published sample representations","--teal"] };
+const GROUP = { response:"Treatment response", severity:"Disease severity", outcome:"Clinical outcome", diagnosis:"Disease vs control", stage:"Disease stage" };
+const TIMING = { pre:"Before treatment", post:"After treatment", mixed:"Before and during treatment", na:"" };
+const SAMPLE = { "Blood":"--eosin", "Tumour":"--hema", "Bone marrow":"--amber", "Lung tissue":"--teal", "Cell product":"--slate", "Gut biopsy":null, "Brain tissue":null, "Not recorded":null };
+const $ = s => document.querySelector(s), el = (t, c, txt) => { const e = document.createElement(t); if (c) e.className = c; if (txt != null) e.textContent = txt; return e; };
+const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const f3 = x => x.toFixed(3), f2 = x => x.toFixed(2), sg = x => (x >= 0 ? "+" : "\u2212") + Math.abs(x).toFixed(3);
+const byId = Object.fromEntries(M.map(m => [m.id, m])), PB = byId.pseudobulk, PROP = byId[D.proposed];
+const mean = a => a.reduce((s, x) => s + x, 0) / a.length, ALL = C.map((_, i) => i);
+/* Signal tier: the median AUROC, on each cohort, of the methods that were run on every cohort (quality-metrics row excluded). */
+const WEAK = .55, FULL = M.filter(m => m.auc.every(v => v != null) && m.id !== "qc"), MED = C.map((_, i) => { const v = FULL.map(m => m.auc[i]).sort((x, y) => x - y); return v.length ? v[v.length >> 1] : null; });
+C.forEach((c, i) => { c.weak = MED[i] != null && MED[i] < WEAK; });
+const METRICS = {
+  auroc: { name: "AUROC", key: "auc", lo: .3, hi: 1, b0: .5, b1: .85, chance: c => .5, note: "AUROC is the chance that a randomly chosen positive patient is scored above a randomly chosen negative one, computed inside each test fold and averaged over folds and repeats; chance is 0.50." },
+  bacc: { name: "Balanced accuracy", key: "bacc", lo: .3, hi: 1, b0: .5, b1: .85, chance: c => .5, note: "Balanced accuracy is the mean of sensitivity and specificity when as many patients are called positive as there are positives, so no calibrated threshold is needed; chance is 0.50." },
+  ap: { name: "Average precision", key: "ap", lo: .2, hi: 1, b0: .5, b1: .85, chance: c => c.prev != null ? c.prev : c.pos / c.patients, note: "Average precision is the area under the precision-recall curve; chance equals the share of positive patients, which differs between cohorts, so compare methods by rank." },
+  sens: { name: "Sensitivity at 80% specificity", key: "sens", lo: 0, hi: 1, b0: .2, b1: .7, chance: c => .2, note: "Sensitivity at 80% specificity is the share of positive patients found when at most one in five negative patients is flagged; chance is about 0.20, and the metric is coarse on small cohorts, where a test fold holds only a few patients." },
+  pool: { name: "AUROC, folds pooled", key: "pool", lo: .3, hi: 1, b0: .5, b1: .85, chance: c => .5, note: "Here the out-of-fold scores of all five folds are pooled into one AUROC per repeat. This penalises methods whose scores are not on the same scale in every fold (random forests, single logistic models, networks) by up to 0.03, so it is shown for comparison only." } };
+let MT = METRICS.auroc; const V = (m, i) => m[MT.key][i], lower = n => /^AUROC/.test(n) ? n : n.toLowerCase(), mname = () => lower(MT.name);
+const famc = m => `var(${FAM[m.fam][1]})`;
+function rng(seed){ let s = seed >>> 0; return () => { s = (s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+const NARROW = () => innerWidth < 620;
+const NS = "http://www.w3.org/2000/svg", sv = (t, a) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); return e; };
+
+/* ---------- cohort sets and the ranking ---------- */
+const fmRef = byId["uce4_mean"];
+const SETS = [
+  ["all", "All cohorts", () => true],
+  ["noconf", "Without technical confounds", c => !c.conf],
+  ["core", "Signal present, no technical confound", c => !c.conf && !c.weak],
+  ["clean", "Without any marked cohort", c => !c.flag],
+  ["fm", "Cohorts with foundation models", (c, i) => fmRef && fmRef.auc[i] != null],
+  ["response", "Treatment response", c => c.group === "response"],
+  ["pre", "Treatment response, sampled before treatment", c => c.group === "response" && c.timing === "pre"],
+  ["covid", "Severity and outcome", c => c.group === "severity" || c.group === "outcome"],
+].map(([id, name, f]) => ({ id, name, idx: C.map((c, i) => f(c, i) ? i : -1).filter(i => i >= 0) })).filter(s => s.idx.length >= 3);
+const state = { set: "all", sort: "r", metric: "auroc", q: "", all: false, fam: Object.fromEntries(Object.keys(FAM).map(k => [k, true])), pair: null };
+/* Mean AUROC over the cohorts in view. A method that has not been run on all of them gets the missing cohorts filled in
+   from how it compares with the median method on the cohorts it has, so that easy or hard subsets do not move its rank. */
+function ranking(){
+  const set = SETS.find(s => s.id === state.set), idx = set.idx, need = Math.max(3, Math.ceil(idx.length * .5));
+  const elig = M.filter(m => idx.filter(i => V(m, i) != null).length >= need), full = elig.filter(m => idx.every(i => V(m, i) != null));
+  const med = {}; for (const i of idx){ const v = full.map(m => V(m, i)).sort((a, b) => a - b); med[i] = v.length ? v[v.length >> 1] : .5; }
+  const base = mean(idx.map(i => med[i]));
+  const rowsAll = elig.map(m => { const has = idx.filter(i => V(m, i) != null), partial = has.length < idx.length;
+    const adj = partial ? base + mean(has.map(i => V(m, i) - med[i])) : mean(has.map(i => V(m, i)));
+    const beats = mean(has.map(i => { const o = elig.filter(x => x !== m && V(x, i) != null); return o.length ? o.filter(x => V(x, i) < V(m, i)).length / o.length : .5; }));
+    return { m, has, partial, adj, beats, raw: mean(has.map(i => V(m, i))) }; });
+  const K = rowsAll.length; for (const r of rowsAll) r.avgRank = 1 + (1 - r.beats) * (K - 1);
+  const key = state.sort === "m" ? r => r.adj : r => r.beats; rowsAll.sort((a, b) => key(b) - key(a) || b.adj - a.adj); rowsAll.forEach((r, k) => r.rank = k + 1);
+  const q = state.q.trim().toLowerCase(), out = rowsAll.filter(r => state.fam[r.m.fam] && (!q || (r.m.name + " " + r.m.space + " " + FAM[r.m.fam][0]).toLowerCase().includes(q)));
+  return { out, rowsAll, set, need, med };
+}
+function paired(a, b, idx){ const sh = idx.filter(i => V(a, i) != null && V(b, i) != null); if (!sh.length) return null; const d = sh.map(i => V(a, i) - V(b, i)), r = rng(17 + sh.length), B = 2000, bs = new Float64Array(B);
+  for (let k = 0; k < B; k++){ let s = 0; for (let j = 0; j < d.length; j++) s += d[(r() * d.length) | 0]; bs[k] = s / d.length; } bs.sort();
+  return { sh, n: sh.length, wa: d.filter(x => x > 0).length, wb: d.filter(x => x < 0).length, ma: mean(sh.map(i => V(a, i))), mb: mean(sh.map(i => V(b, i))), d: mean(d), lo: bs[Math.floor(B * .025)], hi: bs[Math.floor(B * .975)] }; }
+
+/* ---------- tooltip ---------- */
+const tip = $("#tip");
+function showTip(e, nodes){ tip.hidden = false; tip.replaceChildren(...nodes); const x = Math.min(e.clientX + 14, innerWidth - tip.offsetWidth - 8), y = e.clientY + 16 + tip.offsetHeight > innerHeight ? e.clientY - tip.offsetHeight - 10 : e.clientY + 16; tip.style.left = Math.max(8, x) + "px"; tip.style.top = y + "px"; }
+const hideTip = () => { tip.hidden = true; };
+function tipNodes(title, lines){ const n = [el("div", null, title)]; n[0].style.fontWeight = "700"; for (const [k, v] of lines){ const d = el("div"); d.append(k + " "); d.append(el("b", null, v)); n.push(d); } return n; }
+const hover = (node, f) => { node.addEventListener("pointermove", e => showTip(e, f())); node.addEventListener("pointerleave", hideTip); };
+
+/* ---------- leaderboard ---------- */
+const SW = 440, SH = 28, sx = v => 6 + (Math.min(MT.hi, Math.max(MT.lo, v)) - MT.lo) / (MT.hi - MT.lo) * (SW - 12);
+function strip(r){
+  const m = r.m, g = sv("svg", { width: SW, height: SH, viewBox: `0 0 ${SW} ${SH}`, role: "img", "aria-label": `${MT.name} on each cohort for ${m.name}` }), col = famc(m);
+  const ch = mean(r.has.map(i => MT.chance(C[i])));
+  g.append(sv("line", { x1: sx(MT.lo), x2: sx(MT.hi), y1: SH / 2, y2: SH / 2, stroke: "var(--line)" }), sv("line", { x1: sx(ch), x2: sx(ch), y1: 3, y2: SH - 3, stroke: "var(--muted)", "stroke-dasharray": "2 2" }));
+  for (const i of r.has){ const c = sv("circle", { cx: sx(V(m, i)), cy: SH / 2, r: 5, fill: col, "fill-opacity": C[i].flag ? 0 : .6, stroke: C[i].flag ? col : "var(--bg)", "stroke-width": C[i].flag ? 1.5 : 1 });
+    hover(c, () => tipNodes(C[i].name, [[MT.name, f3(V(m, i))], ["chance", f2(MT.chance(C[i]))], ["patients", String(C[i].patients)]].concat(C[i].flag ? [["marked cohort", ""]] : []))); g.append(c); }
+  g.append(sv("line", { x1: sx(r.raw), x2: sx(r.raw), y1: 2, y2: SH - 2, stroke: "var(--ink)", "stroke-width": 2.5, "stroke-linecap": "round" }));
+  return g;
+}
+function renderLB(){
+  const R = ranking(), { out, rowsAll, set, need } = R, tb = $("#lb tbody"), frag = document.createDocumentFragment(), shown = state.all ? out : out.slice(0, 25);
+  for (const r of shown){
+    const m = r.m, tr = el("tr", m.proposed ? "prop" : m.id === "pseudobulk" ? "ref" : ""), btn = el("button", "mbtn"), nm = el("b", null, m.name), sub = el("span"), d = el("i", "dot");
+    btn.type = "button"; d.style.setProperty("--c", famc(m)); sub.append(d, m.space + " \u00b7 " + FAM[m.fam][0]); btn.append(nm, sub); btn.onclick = () => openMethod(m, R);
+    if (m.proposed) nm.append(el("span", "badge", "FROM MAINTAINER"));
+    const bar = el("div", "aucbar"), trk = el("span", "trk"), fill = el("i"); fill.style.setProperty("--c", famc(m)); fill.style.width = Math.max(0, Math.min(1, (r.adj - MT.b0) / (MT.b1 - MT.b0))) * 100 + "%"; trk.append(fill); bar.append(trk, el("span", "big3", (r.partial ? "~" : "") + f3(r.adj)));
+    const c = [el("td", "r num rk", String(r.rank)), el("td", "nm"), el("td", "r ar"), el("td", "r mn"), el("td", "r num co", r.has.length + "/" + set.idx.length), el("td", "st")];
+    c[1].append(btn); c[2].append(el("span", "big3", r.avgRank.toFixed(1))); c[3].append(bar); c[5].append(strip(r)); tr.append(...c); frag.append(tr);
+  }
+  if (!shown.length){ const tr = el("tr", "none"), td = el("td", null, "No method matches. Clear the search or switch a method family back on."); td.colSpan = 6; tr.append(td); frag.append(tr); }
+  tb.replaceChildren(frag);
+  const mb = $("#more"); mb.hidden = out.length <= 25; mb.textContent = state.all ? "Show the top 25" : `Show all ${out.length} methods`;
+  const np = rowsAll.filter(r => r.partial).length;
+  const note = (lead, text) => { const p = el("p"); p.append(el("b", null, lead + " "), text); return p; };
+  $("#lbnote").replaceChildren(
+    note("Who is listed.", `${shown.length} of ${rowsAll.length} methods shown; a method is listed once it has been run on at least ${need} of the ${set.idx.length} cohorts in this view.` + (np ? ` ${np} methods have not been run on every cohort yet: their mean is marked ~ and the missing cohorts are filled in from how the method compares with the median method on the cohorts it has.` : "")),
+    note("Average rank.", `On every cohort the methods are ranked against each other and the ranks are averaged (1 is best of ${rowsAll.length}), which lets cohorts of very different difficulty count equally. For a method not yet run on every cohort it is estimated from the share of methods it outscores on the cohorts it has.`),
+    note("The metric.", MT.note),
+    note("Reading a row.", `The dashed line is chance, the dark tick is the method's own mean, and hollow dots are marked cohorts. The axis runs from ${f2(MT.lo)} to ${f2(MT.hi)}.`));
+  $("#thm").textContent = "Mean " + mname();
+  { const ax = sv("svg", { width: SW, height: 13, viewBox: `0 0 ${SW} 13`, "aria-hidden": "true" }), ticks = [MT.lo, .25, .5, .75, MT.hi].filter((v, k, a) => v >= MT.lo && v <= MT.hi && a.indexOf(v) === k && (v === MT.lo || v - MT.lo > .12));
+    for (const v of ticks){ const t = sv("text", { x: sx(v), y: 10, "text-anchor": v === MT.lo ? "start" : v === MT.hi ? "end" : "middle" }); t.textContent = f2(v); ax.append(t); }
+    $("#ths").replaceChildren(el("span", null, MT.name + " on each cohort"), ax); }
+  renderHeat(out, set); renderDuels(R);
+}
+
+/* ---------- method panel ---------- */
+function openMethod(m, R){
+  const dlg = $("#dlg"), r = R.rowsAll.find(x => x.m === m), box = el("div", "dl"), x = el("button", "x", "Close"); x.type = "button"; x.onclick = () => dlg.close();
+  const h = el("h3", null, m.name); h.id = "dlgt"; if (m.proposed) h.append(el("span", "badge", "FROM MAINTAINER"));
+  const sub = el("p"), d = el("i", "dot"); d.style.cssText = `display:inline-block;margin-right:8px;--c:${famc(m)}`; sub.append(d, FAM[m.fam][0] + " \u00b7 input: " + m.space); sub.style.color = "var(--muted)";
+  box.append(h, sub, el("p", null, m.more || m.desc || ""));
+  if (m.more && m.desc && m.fam !== "blocks") box.append(el("p", null, "In this benchmark: " + m.desc));
+  if (m.fam !== "simple" && m.fam !== "blocks"){ const p = el("p", null, "This is our implementation, run on this benchmark's inputs and folds. It has not been checked against the authors' code."); p.style.cssText = "font-size:13px;color:var(--amber)"; box.append(p); }
+  if (m.links && m.links.length){ const ul = el("ul"); for (const [label, url] of m.links){ const li = el("li"), a = el("a", null, label); a.href = url; a.rel = "noopener"; li.append(a); ul.append(li); } box.append(ul); }
+  if (r){ const facts = el("div", "facts"), add = (v, l) => { const q = el("div"); q.append(el("b", null, v), el("span", null, l)); facts.append(q); };
+    add(r.avgRank.toFixed(1), "average rank of " + R.rowsAll.length); for (const k in METRICS){ const q = METRICS[k], h = ALL.filter(i => m[q.key][i] != null); if (h.length) add(f3(mean(h.map(i => m[q.key][i]))), "mean " + lower(q.name)); } add(r.has.length + "/" + R.set.idx.length, "cohorts run"); box.append(facts); }
+  const has = ALL.filter(i => V(m, i) != null).sort((a, b) => V(m, b) - V(m, a)), rows = el("div", "rowsc"), full = M.filter(q => q.auc.every(v => v != null));
+  for (const i of has){ const v = V(m, i), t = el("div", "t"), f = el("i"), u = el("u"), vs = full.map(q => V(q, i)).sort((a, b) => a - b), md = vs[vs.length >> 1], pos = z => Math.max(0, Math.min(1, (z - MT.lo) / (MT.hi - MT.lo))) * 100 + "%";
+    f.style.setProperty("--c", famc(m)); f.style.width = pos(v); u.style.left = pos(md); u.title = "median method " + f3(md); t.append(f, u); const nm = el("span", null, C[i].name + (C[i].flag ? " *" : "")); nm.style.cssText = "white-space:nowrap;overflow:hidden;text-overflow:ellipsis"; rows.append(nm, t, el("span", "num", f3(v))); }
+  const cap = el("p", null, MT.name + " on each cohort, best first. The dark tick is the median method on that cohort; * marks a cohort with a known problem."); cap.style.cssText = "font-size:13px;color:var(--muted)";
+  box.append(cap, rows); dlg.replaceChildren(x, box); dlg.showModal ? dlg.showModal() : dlg.setAttribute("open", "");
+}
+$("#dlg").addEventListener("click", e => { if (e.target === $("#dlg")) $("#dlg").close(); });
+
+/* ---------- head to head ---------- */
+function mix(a, b, t){ return a.map((x, i) => Math.round(x + (b[i] - x) * t)); }
+const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+function renderDuels(R){
+  let top = R.rowsAll.slice(0, 7).map(r => r.m); for (const m of [PROP, PB]) if (m && !top.includes(m) && R.rowsAll.some(r => r.m === m)) top.push(m);
+  const hm = $("#hm"), n = top.length, idx = R.set.idx, frag = document.createDocumentFragment(); hm.style.gridTemplateColumns = `minmax(130px,190px) repeat(${n}, minmax(40px,1fr))`;
+  if (!state.pair || !top.includes(state.pair[0]) || !top.includes(state.pair[1])) state.pair = PROP && PB && top.includes(PROP) && top.includes(PB) ? [PROP, PB] : [top[0], top[1]];
+  const bg = hex(css("--surface2")), win = hex(css("--eosin")), lose = hex(css("--hema"));
+  frag.append(el("div")); for (const m of top) frag.append(el("div", "ht", m.name));
+  for (const a of top){ const hl = el("div", "hl"), d = el("i", "dot"); d.style.setProperty("--c", famc(a)); hl.append(d, a.name); hl.title = a.name; if (a.proposed) hl.style.fontWeight = "700"; frag.append(hl);
+    for (const b of top){ if (a === b){ frag.append(el("div", "self")); continue; } const p = paired(a, b, idx), bt = el("button", null, p ? `${p.wa}\u2013${p.wb}` : ""); bt.type = "button";
+      if (p){ const t = (p.wa - p.wb) / Math.max(1, p.n), c = t >= 0 ? mix(bg, win, Math.min(1, t * 1.6)) : mix(bg, lose, Math.min(1, -t * 1.6)); bt.style.background = `rgb(${c})`; if (Math.abs(t) > .35) bt.style.color = "#fff"; }
+      bt.setAttribute("aria-pressed", String(state.pair[0] === a && state.pair[1] === b)); bt.setAttribute("aria-label", `${a.name} against ${b.name}`); bt.onclick = () => { state.pair = [a, b]; renderDuels(R); }; frag.append(bt); } }
+  hm.replaceChildren(frag);
+  const [a, b] = state.pair, p = paired(a, b, idx), du = $("#duel"); if (!p){ du.replaceChildren(); return; }
+  const S = 300, P = 34, q = v => P + (Math.min(MT.hi, Math.max(MT.lo, v)) - MT.lo) / (MT.hi - MT.lo) * (S - P - 18), g = sv("svg", { viewBox: `0 0 ${S} ${S}`, width: "100%", style: "max-width:340px", role: "img", "aria-label": `${a.name} against ${b.name}, one dot per cohort` });
+  g.append(sv("rect", { x: q(MT.lo), y: S - q(MT.hi), width: q(MT.hi) - q(MT.lo), height: q(MT.hi) - q(MT.lo), fill: "var(--surface)" }), sv("line", { x1: q(MT.lo), y1: S - q(MT.lo), x2: q(MT.hi), y2: S - q(MT.hi), stroke: "var(--muted)", "stroke-dasharray": "3 3" }));
+  for (const v of [MT.lo + (MT.hi - MT.lo) * 2 / 7, MT.lo + (MT.hi - MT.lo) * 4.5 / 7, MT.hi]){ const tx = sv("text", { x: q(v), y: S - 8, "text-anchor": "middle" }); tx.textContent = f2(v); const ty = sv("text", { x: P - 6, y: S - q(v) + 3, "text-anchor": "end" }); ty.textContent = f2(v); g.append(tx, ty); }
+  for (const i of p.sh){ const up = V(a, i) > V(b, i), c = sv("circle", { cx: q(V(b, i)), cy: S - q(V(a, i)), r: 5.5, fill: up ? famc(a) : famc(b), "fill-opacity": C[i].flag ? 0 : .8, stroke: C[i].flag ? (up ? famc(a) : famc(b)) : "var(--bg)", "stroke-width": 1.5 });
+    hover(c, () => tipNodes(C[i].name, [[a.name, f3(V(a, i))], [b.name, f3(V(b, i))], ["patients", String(C[i].patients)]])); g.append(c); }
+  const tie = p.lo <= 0 && p.hi >= 0, ttl = el("h3", null, a.name + " against " + b.name), big = el("b", "n", `${p.wa} to ${p.wb}`), t1 = el("p"), t2 = el("p");
+  t1.append(big, `cohorts won, of ${p.n} both were run on. Mean ${mname()} on those cohorts: ${f3(p.ma)} against ${f3(p.mb)}.`);
+  t2.textContent = (tie ? "Statistically a tie: " : p.d > 0 ? "A clear lead for the first: " : "A clear lead for the second: ") + `the 95% interval of the difference in the means runs from ${sg(p.lo)} to ${sg(p.hi)}. Dots above the diagonal are cohorts where ${a.name} scored higher.`;
+  const ax = el("p", null, `Vertical: ${a.name}. Horizontal: ${b.name}.`); ax.style.fontSize = "12px";
+  du.replaceChildren(ttl, t1, g, ax, t2);
+}
+
+/* ---------- heatmap ---------- */
+function heatColor(v){ if (v == null) return "transparent"; const bg = hex(css("--surface2")), mid = hex(css("--eosin")), hi = hex(css("--hema")); if (v < .5) return css("--line"); const t = (v - .5) / .5, c = t < .5 ? mix(bg, mid, t / .5) : mix(mid, hi, (t - .5) / .5); return `rgb(${c})`; }
+function renderHeat(out, set){
+  const top = out.slice(0, 30), med = i => { const v = M.filter(m => m.auc[i] != null).map(m => m.auc[i]).sort((a, b) => a - b); return v[v.length >> 1]; };
+  const cols = set.idx.slice().sort((a, b) => med(a) - med(b)), h = $("#heat"); h.style.gridTemplateColumns = `minmax(250px,340px) repeat(${cols.length}, minmax(18px,1fr))`;
+  const frag = document.createDocumentFragment(); frag.append(el("div")); for (const i of cols) frag.append(el("div", "cl", C[i].name + (C[i].flag ? " *" : "")));
+  for (const r of top){ const rl = el("div", "rl"), d = el("i", "dot"); d.style.setProperty("--c", famc(r.m)); rl.append(d, r.m.name + " (" + r.m.space + ")"); rl.title = r.m.name; if (r.m.proposed) rl.style.fontWeight = "700"; frag.append(rl);
+    for (const i of cols){ const v = r.m.auc[i], c = el("div", "cell"); c.style.background = heatColor(v); hover(c, () => tipNodes(r.m.name, [[C[i].name, v == null ? "not run yet" : f3(v)]])); frag.append(c); } }
+  h.replaceChildren(frag); $("#ramp").style.background = `linear-gradient(90deg, ${heatColor(.5)}, ${heatColor(.75)}, ${heatColor(1)})`;
+}
+
+/* ---------- findings ---------- */
+function common(ids){ const ms = ids.map(id => byId[id]).filter(Boolean); return { ms, idx: ALL.filter(i => PB.auc[i] != null && ms.every(m => m.auc[i] != null)) }; }
+function aucBars(ids, labels, fixIdx){   /* fixIdx: the cohorts the surrounding text was computed on, so chart and text agree */
+  const { ms, idx } = fixIdx ? { ms: ids.map(id => byId[id]).filter(Boolean), idx: fixIdx } : common(ids); if (ms.length < 2 || idx.length < 6) return null;
+  const items = ms.map((m, k) => ({ m, v: mean(idx.map(i => m.auc[i])), label: (labels && labels[m.id]) || m.name })), ref = mean(idx.map(i => PB.auc[i])), hiV = Math.max(ref, ...items.map(x => x.v)) + .01, loV = Math.min(.5, ...items.map(x => x.v) ) - 0;
+  const span = hiV - loV, pct = v => Math.max(0, (v - loV) / span * 100), box = el("div", "bars"), wrap = el("div", "chart"); box.setAttribute("role", "img"); box.setAttribute("aria-label", "mean AUROC by method");
+  for (const it of items){ const lab = el("span", "bl", it.label), trk = el("span", "bt"), bar = el("i"), u = el("u"); if (it.m.proposed) lab.style.fontWeight = "700";
+    bar.style.width = Math.max(1, pct(it.v)) + "%"; bar.style.setProperty("--c", famc(it.m)); u.style.left = pct(ref) + "%"; trk.append(bar, u); box.append(lab, trk, el("span", "num", f3(it.v))); }
+  wrap.append(box, el("p", "cap", `Mean AUROC on the ${idx.length} cohorts all of these were run on; bars start at ${f2(loV)}. Dashed line: pseudobulk, ${f3(ref)}.`));
+  return wrap;
+}
+function finding(big, title, text, chart){ const f = el("article", "find" + (chart ? "" : " wide")); f.append(el("div", "big", big), el("h3", null, title), el("p", null, text)); if (chart) f.append(chart); return f; }
+function renderFindings(){
+  const out = [], vs = m => paired(m, PB, ALL);
+  const fm = M.filter(m => m.fam === "fm").map(m => [m, vs(m)]).filter(x => x[1] && x[1].n >= 12), above = fm.filter(x => x[1].lo > 0).length, below = fm.filter(x => x[1].hi < 0).length;
+  if (fm.length){ const best = fm.slice().sort((a, b) => b[1].d - a[1].d)[0];
+    out.push(finding(`${above} of ${fm.length}`, "foundation-model variants are clearly above pseudobulk", `${fm.length} ways of using single-cell foundation models have been run on at least 12 cohorts so far: mean of cells, mean per cell type, late fusion, a per-cell network, attention pooling. "Clearly" means the 95% interval of the paired difference excludes zero. ${below} are clearly below pseudobulk and the rest are ties. The best is "${best[0].name}", at ${f3(best[1].ma)} against ${f3(best[1].mb)} for pseudobulk on the same ${best[1].n} cohorts.`,
+      aucBars(["geneformer_v2~cellmlp", "geneformer_v2_ctfc+f", "geneformer_v2_mean", "uce4~cellmlp", "uce4_ctfc+f", "uce4_mean", "scvi_census_ctfc+f", "scvi_census_mean", "scgpt_ctfc+f", "scgpt_mean"]))); }
+  const a = byId.pca_mean, c = PROP;
+  if (a && c){ const p = paired(c, a, ALL); out.push(finding(`${f3(p.mb)} \u2192 ${f3(p.ma)}`, "from giving a patient's cells some structure", `Averaging 30 principal components over all of a patient's cells loses to pseudobulk. Splitting the same components by cell type and adding composition recovers the loss. The last two rows also add gene-level and pathway features and give each block its own small classifier. No pretrained model is involved at any step.`,
+      aucBars(["pca_mean", "ct_pca_concat", "ctpca_fc+f", "simple_all+f", D.proposed]))); }
+  const mil = M.filter(m => m.fam === "mil" && m.space === "PCA").map(m => [m, mean(ALL.filter(i => m.auc[i] != null).map(i => m.auc[i])), ALL.filter(i => m.auc[i] != null).length]).filter(x => x[2] >= 12);
+  if (mil.length > 3){ const { idx } = common(mil.map(x => x[0].id)), sc = mil.map(x => [x[0], mean(idx.map(i => x[0].auc[i]))]).sort((p, q) => q[1] - p[1]), mx = sc.findIndex(x => x[0].id === "mil_max"), mt = sc.findIndex(x => x[0].id === "mil_max~tuned"), ptm = byId["mil_max~tuned"] && byId.mil_max ? paired(byId["mil_max~tuned"], byId.mil_max, ALL) : null, tu = byId["mil_abmil~tuned"], un = byId.mil_abmil, pt = tu && un ? paired(tu, un, ALL) : null;
+    const hi = mt >= 0 ? mt : mx; if (hi >= 0) out.push(finding(`#${hi + 1} of ${sc.length}`, mt >= 0 ? "is where max pooling, tuned inside each fold, ranks among bag-of-cells networks" : "is where plain max pooling ranks among bag-of-cells networks", `Attention, gated attention, CLAM, DSMIL, DTFD, ACMIL, transformers and cell-type-aware variants were run on the same input and the same ${idx.length} cohorts.` + (mt >= 0 && mx >= 0 ? ` Max pooling with default settings is #${mx + 1}.` : "") + ` The best and the worst of them are ${f3(sc[0][1] - sc[sc.length - 1][1])} apart in mean AUROC. The chart shows the top nine.` + (ptm ? ` Tuning max pooling inside each fold gives ${f3(ptm.ma)} against ${f3(ptm.mb)} untuned on ${ptm.n} cohorts.` : "") + (pt ? ` Tuning attention MIL the same way gives ${f3(pt.ma)} against ${f3(pt.mb)} on ${pt.n} cohorts.` : ""), aucBars(sc.slice(0, 9).map(x => x[0].id), null, idx))); }
+  const full = FULL, med = MED, weak = C.filter(c => c.weak).length, wconf = C.filter(c => c.conf).length, easy = ALL.filter(i => med[i] >= .85), easyConf = easy.filter(i => C[i].flag).length;
+  { const W = NARROW() ? 330 : 520, H = 170, ord = ALL.slice().sort((p, q) => med[p] - med[q]), x = k => 44 + k * (W - 56) / (ord.length - 1), y = v => 12 + (1 - v) / .7 * (H - 24); let g = sv("svg", { viewBox: `0 0 ${W} ${H}`, width: "100%", role: "img", "aria-label": "median method AUROC per cohort, sorted" });
+    for (const v of [.5, .75, 1]){ g.append(sv("line", { x1: 38, x2: W - 6, y1: y(v), y2: y(v), stroke: v === .5 ? "var(--muted)" : "var(--line)", "stroke-dasharray": v === .5 ? "2 2" : "" })); const t = sv("text", { x: 33, y: y(v) + 3, "text-anchor": "end" }); t.textContent = f2(v); g.append(t); }
+    ord.forEach((i, k) => { const v = full.map(m => m.auc[i]), lo = Math.min(...v), hi = Math.max(...v), col = C[i].weak ? "var(--slate)" : "var(--eosin)"; g.append(sv("line", { x1: x(k), x2: x(k), y1: y(lo), y2: y(hi), stroke: "var(--line)", "stroke-width": W < 500 ? 4 : 5, "stroke-linecap": "round" }));
+      const d = sv("circle", { cx: x(k), cy: y(med[i]), r: W < 500 ? 3.4 : 4.5, fill: col, "fill-opacity": C[i].flag ? 0 : 1, stroke: col, "stroke-width": 1.5 }); hover(d, () => tipNodes(C[i].name, [["median method", f3(med[i])], ["range", f3(lo) + " to " + f3(hi)], ["patients", String(C[i].patients)]])); g.append(d); });
+    const wrap = el("div", "chart"); wrap.append(g, el("p", "cap", `Cohorts from hardest to easiest. Dot: the median method; bar: worst to best method; grey: median below ${f2(WEAK)}; hollow: marked cohort.`)); g = wrap;
+    out.push(finding(`${weak} of ${C.length}`, "cohorts have a median method below 0.55", `On these cohorts no family of methods finds much. Either the sample does not carry the outcome, or a few dozen patients are too few to show it. A benchmark that hides them would overstate what single-cell data can predict today. At the other end, ${easyConf} of the ${easy.length} cohorts with a median method of 0.85 or more carry a technical confound or a caveat. The median is taken over the ${full.length} methods run on every cohort.`, g)); }
+  const srIds = ["scslide", "kme", "mfa_ct", "gloscope", "scitd", "cna", "pilot"].filter(id => byId[id]), sr = srIds.map(id => vs(byId[id])).filter(Boolean);
+  if (sr.length > 3) out.push(finding(`${sr.filter(p => p.lo > 0).length} of ${sr.length}`, "published sample-representation methods are clearly above pseudobulk", `Methods built to embed whole samples (density, optimal transport, tensor and factor models) were read out with the same classifier. These are our re-implementations, with the departures from the original code listed in each method's panel; "clearly" means the 95% interval of the paired difference excludes zero.`, aucBars(srIds.concat(["composition"]))));
+  const FP = [["simple_all", "simple_all+f", "Simple blocks"], ["ct_pca_concat", "ctpca_fc+f", "Mean per cell type (PCA)"], ["geneformer_v2_ct", "geneformer_v2_ctfc+f", "Geneformer V2-104M per cell type"], ["scgpt_ct", "scgpt_ctfc+f", "scGPT per cell type"], ["uce4_ct", "uce4_ctfc+f", "UCE 4-layer per cell type"], ["scvi_census_ct", "scvi_census_ctfc+f", "scVI per cell type"]]
+    .map(([p, q, label]) => { const m1 = byId[p], m2 = byId[q]; if (!m1 || !m2) return null; const pr = paired(m2, m1, ALL); return pr && pr.n >= 8 ? { label, pr, m: m2 } : null; }).filter(Boolean);
+  if (FP.length >= 3){ const lo = Math.min(...FP.map(f => Math.min(f.pr.ma, f.pr.mb))) - .01, hi = Math.max(...FP.map(f => Math.max(f.pr.ma, f.pr.mb))) + .01, pct = v => (v - lo) / (hi - lo) * 100, box = el("div", "bars db"), g = el("div", "chart"); box.setAttribute("role", "img"); box.setAttribute("aria-label", "one model against one classifier per block");
+    for (const f of FP){ const trk = el("span", "bt"), ln = el("i"), d0 = el("b", "o"), d1 = el("b"); trk.style.setProperty("--c", famc(f.m)); ln.style.left = pct(Math.min(f.pr.ma, f.pr.mb)) + "%"; ln.style.width = Math.abs(pct(f.pr.ma) - pct(f.pr.mb)) + "%"; d0.style.left = pct(f.pr.mb) + "%"; d1.style.left = pct(f.pr.ma) + "%"; trk.append(ln, d0, d1);
+      box.append(el("span", "bl", f.label), trk, el("span", "num", f3(f.pr.mb) + " \u2192 " + f3(f.pr.ma))); }
+    g.append(box, el("p", "cap", `Mean AUROC, from ${f2(lo)} to ${f2(hi)}. Hollow: one model; filled: a classifier per block.`));
+    out.push(finding(`${FP.filter(f => f.pr.d > 0).length} of ${FP.length}`, "representations score higher with one classifier per block", `With tens of patients and thousands of features, one large model overfits. Here each block (one cell type, composition) gets a small classifier and their predictions are averaged. Mean AUROC rose in ${FP.filter(f => f.pr.d > 0).length} of the ${FP.length} comparisons, and the 95% interval excludes zero in ${FP.filter(f => f.pr.lo > 0).length}. Only the first row changes the classifier alone: in the per-cell-type rows the per-block version also adds a composition block.`, g)); }
+  { const keep = { set: state.set, sort: state.sort, metric: state.metric }, top = id => { state.set = id; state.sort = "r"; state.metric = "auroc"; const r = ranking().rowsAll; Object.assign(state, keep); return r; };   /* how much the order depends on the marked cohorts */
+    if (SETS.some(x => x.id === "noconf") && SETS.some(x => x.id === "clean")){ const ra = top("all"), rn = top("noconf"), rc = top("clean"), names = r => { const t = r.slice(0, 3).map(x => x.m); return t.map(m => t.filter(o => o.name === m.name).length > 1 ? `${m.name} (${m.space})` : m.name).join("; "); }, nc =C.filter(c => c.conf).length, nf = C.filter(c => !c.flag).length, same = ra[0].m === rn[0].m && ra[0].m === rc[0].m;
+      out.splice(1, 0, finding(same ? "1 leader" : "The leader changes", same ? "whichever cohorts are counted" : "with the cohorts that are counted", `By average rank on all ${C.length} cohorts the top three are ${names(ra)}. Without the ${nc} cohorts that carry a technical confound they are ${names(rn)}. On the ${nf} cohorts with no mark or caveat at all they are ${names(rc)}.` + ` The page opens on all cohorts. The marks rest on the metadata each study released and are a judgement, so the views are one click apart in the leaderboard.`)); } }
+  $("#finds").replaceChildren(...out);
+}
+
+/* ---------- cohorts: landscape and cards ---------- */
+function renderLandscape(){
+  const areas = [...new Set(C.map(c => c.area))].map(a => [a, C.filter(c => c.area === a)]).sort((p, q) => q[1].reduce((s, c) => s + c.patients, 0) - p[1].reduce((s, c) => s + c.patients, 0)), box = $("#areas"), frag = document.createDocumentFragment();
+  const lg = el("div", "legend"); for (const k in SAMPLE){ if (!C.some(c => c.sample === k)) continue; const s = el("span"), d = el("i", "dot"); if (SAMPLE[k]) d.style.setProperty("--c", `var(${SAMPLE[k]})`); else d.style.cssText = "background:transparent;box-shadow:inset 0 0 0 2px var(--slate)"; s.append(d, k); lg.append(s); } frag.append(lg);
+  for (const [a, cs] of areas){ const row = el("div", "arow"), lab = el("b", null, a), bub = el("div", "bub"); lab.append(el("span", null, `${cs.length} ${cs.length === 1 ? "cohort" : "cohorts"}, ${cs.reduce((s, c) => s + c.patients, 0).toLocaleString("en-US")} patients`));
+    for (const c of cs.slice().sort((p, q) => q.patients - p.patients)){ const d = el("i", SAMPLE[c.sample] ? "" : "hollow", c.patients >= 40 ? String(c.patients) : ""), sz = Math.round(14 + Math.sqrt(c.patients) * 3.4); d.style.width = d.style.height = sz + "px"; if (SAMPLE[c.sample]) d.style.setProperty("--c", `var(${SAMPLE[c.sample]})`);
+      hover(d, () => tipNodes(c.name, [["patients", String(c.patients)], ["sample", c.sample], ["therapy", c.therapy], ["predicts", c.task]])); bub.append(d); }
+    row.append(lab, bub); frag.append(row); }
+  box.replaceChildren(frag);
+  const tally = $("#tally"), dims = [["What is predicted", c => GROUP[c.group]], ["Therapy", c => c.therapy], ["Sample", c => c.sample]], tf = document.createDocumentFragment();
+  for (const [title, f] of dims){ const g = {}; for (const c of C){ const k = f(c); (g[k] = g[k] || [0, 0])[0]++; g[k][1] += c.patients; } const rows = Object.entries(g).sort((p, q) => q[1][1] - p[1][1]), mx = rows[0][1][1], blk = el("div"); blk.append(el("h3", null, title));
+    for (const [k, [n, pts]] of rows){ const r = el("div", "trow"), b = el("i"); b.style.width = Math.max(3, pts / mx * 100) + "%"; const cell = el("div"); cell.append(b); r.append(el("span", null, k), cell, el("span", "num", `${n} \u00b7 ${pts.toLocaleString("en-US")}`)); blk.append(r); } tf.append(blk); }
+  const cap = el("p", "note", "Bars are patients; the figures are cohorts and patients."); tf.append(cap); tally.replaceChildren(tf);
+}
+let groupSel = "all", cardsAll = false; const CARDS = 9;
+function renderCards(){
+  const frag = document.createDocumentFragment(), list = ALL.filter(i => { const c = C[i]; return !(groupSel === "flag" ? !c.flag : groupSel === "conf" ? !c.conf : groupSel === "weak" ? !c.weak : groupSel !== "all" && c.group !== groupSel); });
+  const mc = $("#morec"); mc.hidden = list.length <= CARDS; mc.textContent = cardsAll ? "Show fewer cohorts" : `Show all ${list.length} cohorts`;
+  (cardsAll ? list : list.slice(0, CARDS)).forEach(i => { const c = C[i];
+    const card = el("article", "card" + (c.flag ? " flag" : "")), tags = el("div", "tags"), bal = el("div", "bal"), kv = el("dl", "kv");
+    tags.append(el("span", "tag", GROUP[c.group])); if (TIMING[c.timing]) tags.append(el("span", "tag", TIMING[c.timing])); if (c.conf) tags.append(el("span", "tag warn", "Technical confound")); else if (c.flag) tags.append(el("span", "tag warn", "Caveat")); if (c.weak) tags.append(el("span", "tag", "No clear signal"));
+    const a = el("i"), b = el("i"); a.style.cssText = `width:${100 * c.pos / c.patients}%;background:var(--eosin)`; b.style.cssText = `flex:1;background:var(--hema);opacity:.45`; bal.append(a, b); bal.title = `${c.pos} positive, ${c.neg} negative`;
+    const vals = M.filter(m => m.auc[i] != null && m.id !== "qc").map(m => [m.auc[i], m]).sort((x, y) => y[0] - x[0]), medv = vals.length ? vals[vals.length >> 1][0] : null;
+    const add = (k, v) => { if (v) { kv.append(el("dt", null, k), el("dd", null, v)); } };
+    add("Predict", c.task); add("Tissue", c.tissue); add("Therapy", /^None|^Not/.test(c.therapy) ? "" : c.therapy); add("Patients", `${c.patients} (${c.pos} positive, ${c.neg} negative)`); add("Cells used", c.cells ? c.cells.toLocaleString("en-US") : ""); add("Pseudobulk", PB.auc[i] != null ? f3(PB.auc[i]) : ""); add("Best method", vals.length ? `${f3(vals[0][0])} (${vals[0][1].name})` : ""); add("Median method", medv != null ? f3(medv) + ` (${vals.length} methods)` : "");
+    card.append(el("h3", null, c.name), el("p", "dis", c.disease), tags, bal, kv);
+    if (c.flag) card.append(el("p", "why", c.flag));
+    const cite = el("p", "cite"), ct = c.citation.replace(/,?\s*doi:\S+/, ""); cite.append((ct.length > 150 ? ct.slice(0, 150).trimEnd() + "\u2026" : ct) + " ");
+    if (c.doi){ const l = el("a", null, "doi:" + c.doi); l.href = "https://doi.org/" + encodeURI(c.doi); l.rel = "noopener"; cite.append(l); } else if (c.source) cite.append("(" + c.source + ")");
+    card.append(cite); frag.append(card);
+  });
+  $("#cards").replaceChildren(frag);
+}
+
+/* ---------- controls and opening figures ---------- */
+function init(){
+  const st = $("#stats"), add = (v, l) => { const d = el("div"); d.append(el("b", null, v), el("span", null, l)); st.append(d); };
+  const pts = C.reduce((s, c) => s + c.patients, 0), cells = C.reduce((s, c) => s + (c.cells || 0), 0);
+  add(String(C.length), "public cohorts"); add(pts.toLocaleString("en-US"), "patients"); add((cells / 1e6).toFixed(1) + "M", "cells"); add(String(M.length), "methods"); add(D.rows.toLocaleString("en-US"), "repeated cross-validations");
+  $("#hM").textContent = M.length; $("#hC").textContent = C.length; $("#built").textContent = `Results as of ${D.built}.`; $("#bib").textContent = `@misc{scrna_patient_benchmark,\n  title  = {A standardized benchmark for patient-level\n            prediction from single-cell RNA-seq},\n  author = {Jacob Gildenblat and contributors},\n  year   = {${D.built.slice(0, 4)}},\n  url    = {https://github.com/jacobgil/scrna-patient-representation},\n  note   = {${C.length} cohorts, ${M.length} methods;\n            results as of ${D.built.slice(0, 10)}}\n}`;
+  { const n = {}; for (const m of M) if (m.fam === "fm" && /_mean$/.test(m.id)) n[m.space] = m.auc.filter(v => v != null).length; const by = {}; for (const k in n) (by[n[k]] = by[n[k]] || []).push(k);
+    const parts = Object.keys(by).map(Number).sort((a, b) => b - a).map(k => `${by[k].join(", ")} on ${k}`); if (parts.length) $("#fmcov")?.append(` Coverage differs by model, out of ${C.length} cohorts: ${parts.join("; ")}.`);
+    const x = C.filter(c => c.cxg).length; if (x) $("#fmpre")?.append(` ${x} of the ${C.length} cohorts here were downloaded from CELLxGENE.`); }
+  const sel = $("#set"); for (const s of SETS){ const o = el("option", null, `${s.name} (${s.idx.length})`); o.value = s.id; sel.append(o); }
+  sel.value = state.set;
+  sel.onchange = () => { state.set = sel.value; state.pair = null; renderLB(); };
+  const ms = $("#metric"); for (const k in METRICS){ const o = el("option", null, METRICS[k].name); o.value = k; ms.append(o); } ms.onchange = () => { state.metric = ms.value; MT = METRICS[ms.value]; renderLB(); }; $("#sort").onchange = e => { state.sort = e.target.value; renderLB(); }; $("#q").oninput = e => { state.q = e.target.value; renderLB(); };
+  for (const k in FAM){ const b = el("button", "chip"); b.type = "button"; b.style.setProperty("--c", `var(${FAM[k][1]})`); b.setAttribute("aria-pressed", "true"); b.append(el("i"), FAM[k][0]); b.onclick = () => { state.fam[k] = !state.fam[k]; b.setAttribute("aria-pressed", String(state.fam[k])); renderLB(); }; $("#fams").append(b); }
+  const gs = [["all", "All"]].concat(Object.keys(GROUP).filter(g => C.some(c => c.group === g)).map(g => [g, GROUP[g]]), [["conf", "Technical confound"], ["weak", "No clear signal"], ["flag", "Any mark"]]);
+  for (const [g, name] of gs){ const n = g === "all" ? C.length : g === "flag" ? C.filter(c => c.flag).length : g === "conf" ? C.filter(c => c.conf).length : g === "weak" ? C.filter(c => c.weak).length : C.filter(c => c.group === g).length, b = el("button", "chip", `${name} (${n})`); b.type = "button"; b.setAttribute("aria-pressed", String(g === "all")); b.onclick = () => { groupSel = g; for (const x of $("#groups").children) x.setAttribute("aria-pressed", String(x === b)); renderCards(); }; $("#groups").append(b); }
+  $("#more").onclick = () => { state.all = !state.all; renderLB(); };
+  $("#morec").onclick = () => { cardsAll = !cardsAll; renderCards(); };
+  let nw = NARROW(); addEventListener("resize", () => { if (NARROW() !== nw){ nw = NARROW(); renderFindings(); } });
+  renderLB(); renderFindings(); renderLandscape(); renderCards();
+  new MutationObserver(() => { renderLB(); }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+}
+
+/* ---------- opening: real cells and real out-of-fold scores of three cohorts, one after another ---------- */
+function opening(){
+  const cv = $("#cells"), ctx = cv.getContext("2d"), hero = cv.parentElement, H3 = window.HERO || [], still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const TYPES = ["#ff8fb6", "#b9a8ff", "#6fe0d8", "#ffd27a", "#7fb4ff", "#8f86c9"], POS = "#ff8fb6", NEG = "#6fe0d8";
+  if (!H3.length) return;
+  const sprite = (col, r) => { const c = document.createElement("canvas"); c.width = c.height = r * 2; const g = c.getContext("2d"), gr = g.createRadialGradient(r, r, 0, r, r, r); gr.addColorStop(0, col); gr.addColorStop(.42, col); gr.addColorStop(1, col + "00"); g.fillStyle = gr; g.fillRect(0, 0, r * 2, r * 2); return c; };
+  const CS = TYPES.map(c => sprite(c, 6)), HALO = [sprite(NEG, 32), sprite(POS, 32)];
+  const sets = H3.map(h => { const N = h.y.length, cells = []; for (let i = 0; i < h.n; i++) cells.push({ x: h.x[i] / 1000, y: h.yy[i] / 1000, t: h.t[i], p: h.p[i], ph: (i * 7919 % 628) / 100, sp: .6 + (i * 31 % 10) / 12, bend: ((i * 131 % 100) / 100 - .5) * 2, d: Math.hypot(h.x[i], h.yy[i]) / 1414 });
+    let w = 0, n = 0; for (let a = 0; a < N; a++) for (let b = 0; b < N; b++) if (h.y[a] && !h.y[b]){ n++; w += h.score[a] > h.score[b] ? 1 : h.score[a] === h.score[b] ? .5 : 0; }
+    const parts = h.task.split(" vs "); const ci = C.findIndex(c => c.id === h.id), lb = PROP && ci >= 0 ? PROP.auc[ci] : null; return { h, N, cells, auc: lb != null ? lb : w / n, lab: [parts[1] || "", parts[0] || ""] }; });
+  let W = 0, Hh = 0, box, dpr = 1, narrow = false;
+  function size(){ dpr = Math.min(2, devicePixelRatio || 1); W = hero.clientWidth; Hh = hero.clientHeight; cv.width = W * dpr; cv.height = Hh * dpr; const st = hero.querySelector(".stage").getBoundingClientRect(), hb = hero.getBoundingClientRect(); narrow = W < 760;
+    box = { x: st.left - hb.left, y: st.top - hb.top + 4, w: st.width, h: st.height - (narrow ? 64 : 200) };
+    for (const S of sets){ const N = S.N, cols = Math.max(4, Math.round(Math.sqrt(N * box.w / Math.max(60, box.h)))), rows = Math.ceil(N / cols), cw = box.w / cols, ch = box.h / rows; S.rad = Math.min(cw, ch) * .5; S.dot = Math.max(3.2, Math.min(5.5, box.w / N * .42));
+      const ax0 = box.x + 12, ax1 = box.x + box.w - 12, ay = box.y + box.h * .5 + 10, big = Math.max(4.5, Math.min(9, Math.sqrt(box.w * 90 / N) / 2.6)), step = big * 2 + 2, used = {}; S.ax = [ax0, ax1, ay]; S.big = big; let hp = 1, hn = 1;
+      S.P = S.h.y.map((y, j) => ({ y, s: S.h.score[j], cx: box.x + (j % cols + .5) * cw, cy: box.y + (Math.floor(j / cols) + .5) * ch }));
+      for (const p of [...S.P].sort((a, b) => a.s - b.s)){ const b = Math.round(p.s * (ax1 - ax0 - 2 * big) / step), k = (p.y ? "p" : "n") + b; used[k] = (used[k] || 0) + 1; p.tx = Math.min(ax1 - big, ax0 + big + b * step); p.ty = ay + (p.y ? -1 : 1) * (big + 6 + (used[k] - 1) * step); if (p.y) hp = Math.max(hp, used[k]); else hn = Math.max(hn, used[k]); }
+      S.ly = [ay + 12 + hn * step + 16, Math.max(box.y + 10, ay - 12 - hp * step - 8)]; } }
+  const ease = t => t < 0 ? 0 : t > 1 ? 1 : t * t * (3 - 2 * t), T = 17; let last = -1;
+  function frame(ms){
+    const tt = still ? 0 : ms / 1000, k = still ? 0 : Math.floor(tt / T) % sets.length, t = still ? T - 2 : tt % T, S = sets[k], P = S.P, N = S.N, [ax0, ax1, ay] = S.ax;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, Hh);
+    const fade = still ? 1 : Math.min(1, ease(t / .6), ease((T - t) / .9)), sc = Math.min(box.w, box.h + (narrow ? 40 : 60)) * .5, ox = box.x + box.w / 2, oy = box.y + (box.h + (narrow ? 40 : 60)) / 2, stepc = narrow ? 2 : 1;
+    ctx.globalCompositeOperation = "source-over";
+    if (t < 10.2) for (let i = 0; i < S.cells.length; i += stepc){ const q = S.cells[i], p = P[q.p], j = q.p, g = ease((t - 4.2 - j * 1.4 / N) / 1.7), c = ease((t - 8 - j * 1.1 / N) / 1), a = fade * ease(t * 1.5 - q.d * 2.4) * (1 - c) * .82;
+      if (a <= .01) continue; const wob = 1 - g * .7, wx = Math.sin(ms / 900 * q.sp + q.ph) * 2.2 * wob, wy = Math.cos(ms / 1100 * q.sp + q.ph) * 2.2 * wob;
+      const x0 = ox + q.x * sc, y0 = oy + q.y * sc, x1 = p.cx + q.x * S.rad * .92 * (1 - c), y1 = p.cy + q.y * S.rad * .92 * (1 - c), arc = Math.sin(Math.PI * g) * 46 * q.bend, dx = x1 - x0, dy = y1 - y0, L = Math.hypot(dx, dy) || 1;
+      const z = 5.2 - 2 * g; ctx.globalAlpha = a; ctx.drawImage(CS[q.t], x0 + dx * g - dy / L * arc + wx - z / 2, y0 + dy * g + dx / L * arc + wy - z / 2, z, z); }
+    const axisIn = ease((t - 10.6) / 1) * fade;
+    if (axisIn > 0){ ctx.globalCompositeOperation = "source-over"; ctx.globalAlpha = axisIn; ctx.strokeStyle = "rgba(255,255,255,.4)"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(ax0, ay); ctx.lineTo(ax1, ay); ctx.stroke();
+      ctx.font = '12px "JetBrains Mono", monospace'; ctx.fillStyle = "rgba(255,255,255,.72)"; ctx.textAlign = "left"; ctx.fillText("low score", ax0, S.ly[0] + 26); ctx.textAlign = "right"; ctx.fillText("high score \u2192", ax1, S.ly[0] + 26);
+      ctx.textAlign = "left"; ctx.fillStyle = POS; ctx.fillText(S.lab[1].toLowerCase(), ax0, S.ly[1]); ctx.fillStyle = NEG; ctx.fillText(S.lab[0].toLowerCase(), ax0, S.ly[0]); }
+    P.forEach((p, j) => { const c = ease((t - 8 - j * 1.1 / N) / 1); if (c <= 0) return; const m = ease((t - 10.6 - j * 1.3 / N) / 1.5), px = p.cx + (p.tx - p.cx) * m, py = p.cy + (p.ty - p.cy) * m + Math.sin(Math.PI * m) * -18;
+      ctx.globalCompositeOperation = "lighter"; ctx.globalAlpha = fade * c * (.5 - .38 * m); const rr = S.dot + (S.big - S.dot) * m, hs = 32 * (1.25 - .55 * m) * Math.max(.5, rr / 5); ctx.drawImage(HALO[p.y], px - hs, py - hs, hs * 2, hs * 2);
+      ctx.globalCompositeOperation = "source-over"; ctx.globalAlpha = fade * c; ctx.fillStyle = p.y ? POS : NEG; ctx.beginPath(); ctx.arc(px, py, rr, 0, 6.2832); ctx.fill(); });
+    ctx.globalAlpha = 1; ctx.globalCompositeOperation = "source-over";
+    const stage = t > 12.4 ? 3 : t > 8 ? 2 : t > 4.2 ? 1 : 0, key = k * 10 + stage;
+    if (stage === 3) $("#capn").textContent = "AUROC " + (0.5 + (S.auc - 0.5) * ease((t - 12.4) / 1.3)).toFixed(2);
+    if (key !== last){ last = key; const nc = Math.ceil(S.cells.length / stepc).toLocaleString("en-US");
+      if (stage < 3) $("#capn").textContent = [nc + " cells", N + " patients", "one point per patient"][stage];
+      document.querySelectorAll("#stg li").forEach((li, i) => li.classList.toggle("on", i === stage));
+      $("#capt").textContent = S.h.name + ": " + S.h.task.toLowerCase();
+      $("#caps").textContent = ["Real cells from " + N + " patients on a t-SNE map of their expression, coloured by cell type.", "The same cells, grouped by the patient they came from: every patient is a different mixture.", "A method has to turn each patient's cells into one representation.", "Patients ordered by the real out-of-fold scores; the AUROC is the leaderboard value of Multi-resolution blocks on this cohort."][stage]; }
+    $("#cap").style.opacity = fade;
+    if (!still) requestAnimationFrame(frame);
+  }
+  size(); addEventListener("resize", () => { size(); if (still) frame(0); }); requestAnimationFrame(frame);
+}
+init(); opening();
+</script>
+</body>
+</html>
