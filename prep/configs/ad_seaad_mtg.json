@@ -2,6 +2,7 @@
  "name": "ad_seaad_mtg",
  "file": "raw/seaad_mtg/seaad_mtg.h5ad",
  "counts": "raw",
+ "cap": 1000,
  "sample": "Specimen ID",
  "patient": "donor_id",
  "celltype": "Subclass",
@@ -40,5 +41,5 @@
  "treatment": "none",
  "tissue": "post-mortem middle temporal gyrus, single nuclei",
  "assay": "single-nucleus 10x 3' v3 (the 10x multiome libraries of the same study are not used)",
- "note": "Sample selection, fixed without the label: 10x 3' v3 libraries only, and per donor the library (Specimen ID) with most nuclei. All 84 donors of the disease cohort have one. QUALITY CAVEAT: nucleus quality follows the label. Over all 3' v3 nuclei, the donor's median mitochondrial fraction separates dementia from no dementia at AUROC 0.76, median genes per nucleus at 0.71 and the number of nuclei at 0.68 (lower in dementia), so part of any score can be tissue quality. Age group, sex and post-mortem interval are similar in both classes. Neuropathology (ADNC, Braak, Thal, Lewy, LATE) is released per donor and kept in samples.csv, but is measured after death and is not a clinical predictor."
+ "note": "Sample selection, fixed without the label: 10x 3' v3 libraries only, and per donor the library (Specimen ID) with most nuclei. All 84 donors of the disease cohort have one. QUALITY CAVEAT: nucleus quality follows the label. Over all 3' v3 nuclei, the donor's median mitochondrial fraction separates dementia from no dementia at AUROC 0.76, median genes per nucleus at 0.71 and the number of nuclei at 0.68 (lower in dementia), so part of any score can be tissue quality. Cells are capped at 1,000 per donor instead of 2,000 because the nuclei are sequenced so deeply that the larger table does not fit the memory limit of the pipeline (decided before any score). Age group, sex and post-mortem interval are similar in both classes. Neuropathology (ADNC, Braak, Thal, Lewy, LATE) is released per donor and kept in samples.csv, but is measured after death and is not a clinical predictor."
 }
