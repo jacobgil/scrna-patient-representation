@@ -26439,6 +26439,16 @@ covid_slowikowski_2026,mil_max@path,6,0.7747856248193469
 covid_slowikowski_2026,mil_max@path,7,0.7840350708160709
 covid_slowikowski_2026,mil_max@path,8,0.7896232777724251
 covid_slowikowski_2026,mil_max@path,9,0.785239425763561
+covid_slowikowski_2026,mil_max@uce33,0,0.7973793236342614
+covid_slowikowski_2026,mil_max@uce33,1,0.7905867617304172
+covid_slowikowski_2026,mil_max@uce33,2,0.783649677232874
+covid_slowikowski_2026,mil_max@uce33,3,0.7933326910106947
+covid_slowikowski_2026,mil_max@uce33,4,0.8058579824645921
+covid_slowikowski_2026,mil_max@uce33,5,0.8017631756431256
+covid_slowikowski_2026,mil_max@uce33,6,0.7824934964832835
+covid_slowikowski_2026,mil_max@uce33,7,0.7679930629155025
+covid_slowikowski_2026,mil_max@uce33,8,0.7766644185374314
+covid_slowikowski_2026,mil_max@uce33,9,0.7560940360343
 covid_slowikowski_2026,mil_max@uce4,0,0.7707389921957799
 covid_slowikowski_2026,mil_max@uce4,1,0.7790731284324116
 covid_slowikowski_2026,mil_max@uce4,2,0.7689083726755951
@@ -55113,7 +55123,7 @@ lupus_perez_2022,sc_cloudpred,1,0.9271729642100012
 lupus_perez_2022,sc_cloudpred,2,0.9325975807457288
 lupus_perez_2022,sc_cloudpred,3,0.935528120713306
 lupus_perez_2022,sc_cloudpred,4,0.933657563287193
-lupus_perez_2022,sc_cloudpred,5,0.945629130814316
+lupus_perez_2022,sc_cloudpred,5,0.9455667789001124
 lupus_perez_2022,sc_cloudpred,6,0.9287941139792992
 lupus_perez_2022,sc_cloudpred,7,0.9277964833520388
 lupus_perez_2022,sc_cloudpred,8,0.9356528245417136
