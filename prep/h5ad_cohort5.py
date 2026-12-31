@@ -61,7 +61,7 @@ genes = (dec(nm['categories'][:])[nm['codes'][:]] if isinstance(nm, h5py.Group) 
 ip = g['indptr'][:].astype(np.int64); rows = np.flatnonzero(keep); dat, ind, ptr = [], [], [0]; a = 0
 while a < len(rows):                                                              # runs spanning at most 40,000 file rows, so memory stays bounded
     e = a + int(np.searchsorted(rows[a:a + 20000], rows[a] + 40000)); rr = rows[a:e]; a = e; lo, hi = ip[rr[0]], ip[rr[-1] + 1]; d = g['data'][lo:hi]; i = g['indices'][lo:hi]
-    for x in rr: dat.append(d[ip[x] - lo:ip[x + 1] - lo]); ind.append(i[ip[x] - lo:ip[x + 1] - lo]); ptr.append(ptr[-1] + ip[x + 1] - ip[x])
+    for x in rr: dat.append(d[ip[x] - lo:ip[x + 1] - lo].copy()); ind.append(i[ip[x] - lo:ip[x + 1] - lo].astype(np.int32)); ptr.append(ptr[-1] + ip[x + 1] - ip[x])
 X = sp.csr_matrix((np.concatenate(dat).astype(np.float32), np.concatenate(ind), np.array(ptr)), shape=(len(rows), len(genes)))
 assert abs(X.data - np.round(X.data)).max() == 0 and X.data.min() >= 0, 'not raw integer counts'; X.eliminate_zeros()
 sfx = C.get('drop_gene_suffix'); nfeat = 0

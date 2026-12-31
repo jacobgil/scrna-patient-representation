@@ -26,5 +26,6 @@
  "nsclc_pbmc_zenodo_24585234": {"src": "samples", "num": {"age": "age"}, "cat": {"sex": "sex", "histology": "histology"}},
  "sade_feldman_2018": {"src": "samples", "cat": {"treatment": "therapy"}},
  "tb_nathan_2021": {"src": "samples", "num": {"age": "age"}, "cat": {"sex": "sex"}},
- "tnbc_yan_2026": {"src": "raw/cellxgene/yan_tnbc_chemo.h5ad", "key": "donor_id", "num": {"age": "development_stage"}}
+ "tnbc_yan_2026": {"src": "raw/cellxgene/yan_tnbc_chemo.h5ad", "key": "donor_id", "num": {"age": "development_stage"}},
+ "ad_seaad_mtg": {"src": "raw/seaad_mtg/seaad_mtg.h5ad", "key": "donor_id", "cat": {"age": "Age at death", "sex": "sex", "education": "Years of education", "APOE4": "APOE4 status"}}
 }
