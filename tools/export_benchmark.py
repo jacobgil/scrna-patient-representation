@@ -1,7 +1,7 @@
 """python3 -I tools/export_benchmark.py [--out benchmark]
 
 Writes the shareable snapshot of the benchmark under benchmark/ (described file by file in benchmark/README.md):
-results.csv, metrics.csv, leaderboard.csv, cohorts.csv, methods.csv, splits/, oof/, features/ and export_info.json.
+results.csv, metrics.csv, leaderboard.csv, cohorts.csv, methods.csv, splits/, oof/, features/, clinical/ and export_info.json.
 Also rewrites the headline table of the top-level README.md, between its leaderboard markers, from leaderboard.csv.
 
 Safe to re-run at any time, also while bench.py lanes are appending results: results/v2.csv is read once, a partial last
@@ -76,7 +76,7 @@ def main():
     fam_names = dict(re.findall(r'(\w+):\["([^"]+)"', (re.search(r'const FAM = \{(.*?)\};', open('site/index.html').read()) or [0, ''])[1]))
     d = read_results('results/v2.csv')
     cohorts = [c for c in sorted(C) if (d.cohort == c).any() and os.path.exists(f'runs/splits/{c}.npz') and os.path.exists(f'data/{c}/samples.csv')]
-    for sub in ('splits', 'oof', 'features'): os.makedirs(f'{OUT}/{sub}', exist_ok=True)
+    for sub in ('splits', 'oof', 'features', 'clinical'): os.makedirs(f'{OUT}/{sub}', exist_ok=True)
     NOFEAT = {l.split('#')[0].strip() for l in open('tools/features_not_redistributed.txt')} - {''}   # derived tables held back until the source licence is confirmed
 
     # ---- splits, out-of-fold scores, raw results, metrics ----
@@ -109,6 +109,11 @@ def main():
                          patients=len(p), patients_class1=int(p.sum()), patients_class0=int((1 - p).sum()), samples=len(S), samples_class1=int(y.sum()), samples_class0=int((1 - y).sum()), cells=cells, folds=int(F.max()) + 1,
                          repeats_saved=len(F), citation=cit, doi=doi.group(1).rstrip('.') if doi else '', source=re.sub(r'\s+', ' ', str(mj.get('source', mj.get('accession', '')))), matrix=mj.get('matrix', ''),
                          label_rule=re.sub(r'\s+', ' ', str(mj.get('label', ''))), technical_confound=c in CONF, caveat=C[c][6]))
+        # ---- clinical fields (prep/clinical.py), held back for the same cohorts as the feature tables ----
+        cf = f'runs/clinical/{c}.csv'; co = f'{OUT}/clinical/{c}.csv'
+        if os.path.exists(cf) and c not in NOFEAT:
+            assert list(pd.read_csv(cf, dtype=str)['sample']) == list(S['sample']), f'{c}: clinical table does not match samples.csv'; shutil.copyfile(cf, co)
+        elif os.path.exists(co): os.remove(co)
         # ---- patient-level feature tables from the block file ----
         os.makedirs(f'{OUT}/features/{c}', exist_ok=True); bf = f'runs/blocks/{c}.npz'
         if c in NOFEAT: shutil.rmtree(f'{OUT}/features/{c}'); skipped.append((c, 'features', 'listed in tools/features_not_redistributed.txt'))
@@ -121,7 +126,7 @@ def main():
             else: skipped.append((c, 'features', 'block file does not match the saved splits'))
         else: skipped.append((c, 'features', 'no block file'))
         print(f'{c:32s} {len(keep):4d} methods  {time.time() - t0:5.0f}s', flush=True)
-    for sub in ('splits', 'oof', 'features'):                      # cohorts that left the page are removed from the export
+    for sub in ('splits', 'oof', 'features', 'clinical'):          # cohorts that left the page are removed from the export
         for f in os.listdir(f'{OUT}/{sub}'):
             if re.sub(r'\.(npz|csv)$', '', f) not in cohorts: p_ = f'{OUT}/{sub}/{f}'; shutil.rmtree(p_) if os.path.isdir(p_) else os.remove(p_)
     res = pd.concat(res, ignore_index=True); met = pd.DataFrame(met); write_csv(res, 'results.csv'); write_csv(met, 'metrics.csv'); write_csv(pd.DataFrame(crow), 'cohorts.csv')
