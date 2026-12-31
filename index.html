@@ -139,6 +139,29 @@ svg text{font-family:var(--mono);font-size:10px;fill:var(--muted)}
 .scale{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);margin-top:10px}
 .scale i{display:block;width:180px;height:10px;border-radius:5px}
 
+/* against clinical data */
+.clin{display:grid;grid-template-columns:minmax(0,1fr);gap:28px}
+.csum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.crows{columns:2;column-gap:36px}
+.csum article{border:1px solid var(--line);border-radius:14px;padding:18px;display:grid;align-content:start;gap:10px;min-width:0}
+.csum article.key{background:var(--surface);border-color:var(--eosin)}
+.csum h3{font-size:18px} .csum p{font-size:14px;color:var(--muted)}
+.crow{break-inside:avoid;display:grid;grid-template-columns:minmax(0,190px) minmax(120px,1fr) 104px;gap:2px 14px;align-items:center;padding:6px 8px;border-bottom:1px solid var(--line);font-size:13px}
+.crow.key{background:var(--surface);border-radius:8px}
+.crow > div:first-child{min-width:0}
+.crow b{font-weight:600} .crow small{display:block;font-size:12px;line-height:1.3;color:var(--muted)}
+.crow .num{text-align:right;font-size:12px;white-space:nowrap}
+.crow .trk{position:relative;height:18px}
+.crow .trk::before{content:"";position:absolute;left:0;right:0;top:8.5px;height:1px;background:var(--line)}
+.crow .trk u{position:absolute;top:0;bottom:0;width:0;border-left:1px dashed var(--muted)}
+.crow .trk s{position:absolute;top:7px;height:4px;border-radius:2px;background:var(--c);opacity:.35}
+.mk{width:12px;height:12px;border-radius:50%;background:var(--c);box-sizing:border-box;display:block;flex:none}
+.mk.cl{border-radius:2px;transform:rotate(45deg);width:11px;height:11px;background:var(--bg);border:2.5px solid var(--ink)}
+.crow .mk{position:absolute;top:3px;margin-left:-6px;box-shadow:0 0 0 1.5px var(--bg)}
+.crow .mk.cl{top:3.5px;box-shadow:none}
+@media (max-width:1100px){ .csum{grid-template-columns:repeat(2,minmax(0,1fr))} .crows{columns:1} }
+@media (max-width:620px){ .csum{grid-template-columns:minmax(0,1fr)} .crow{grid-template-columns:minmax(0,1fr) auto} .crow .trk{grid-column:1/-1;grid-row:2;margin:0 7px} }
+
 /* cohorts */
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:16px}
 .card{border:1px solid var(--line);border-radius:14px;padding:18px;display:grid;gap:10px;align-content:start;min-width:0;background:var(--bg)}
@@ -166,6 +189,7 @@ svg text{font-family:var(--mono);font-size:10px;fill:var(--muted)}
 .chart{display:grid;gap:10px;margin-top:4px;min-width:0}
 .chart .cap,.find .chart .cap{font-size:12px;color:var(--muted);line-height:1.4}
 .bars{display:grid;grid-template-columns:fit-content(46%) minmax(60px,1fr) auto;gap:7px 10px;align-items:center;font-size:12.5px;line-height:1.2}
+.csum .bars{grid-template-columns:auto minmax(40px,1fr) auto} .csum .bl{white-space:nowrap}
 .bars .bl{text-align:right;min-width:0;overflow-wrap:anywhere}
 .bars .num{font-size:12px}
 .bars .bt{position:relative;height:14px;display:block}
@@ -286,7 +310,7 @@ dialog .x{position:sticky;top:12px;float:right;z-index:1;margin:12px 12px -60px 
   </div>
 </header>
 <nav aria-label="Sections"><div class="wrap">
-  <a href="#why">Why</a><a href="#leaderboard">Leaderboard</a><a href="#findings">Findings</a><a href="#protocol">Protocol</a><a href="#duels">Head to head</a><a href="#map">Method by cohort</a><a href="#cohorts">Cohorts</a><a href="#limits">Limits</a><a href="#join">Join the effort</a><a href="#cite">Cite</a><a href="https://github.com/jacobgil/scrna-patient-representation">GitHub</a>
+  <a href="#why">Why</a><a href="#leaderboard">Leaderboard</a><a href="#clinical">vs clinical data</a><a href="#findings">Findings</a><a href="#protocol">Protocol</a><a href="#duels">Head to head</a><a href="#map">Method by cohort</a><a href="#cohorts">Cohorts</a><a href="#limits">Limits</a><a href="#join">Join the effort</a><a href="#cite">Cite</a><a href="https://github.com/jacobgil/scrna-patient-representation">GitHub</a>
 </div></nav>
 
 <main>
@@ -323,6 +347,14 @@ dialog .x{position:sticky;top:12px;float:right;z-index:1;margin:12px 12px -60px 
   </tr></thead><tbody></tbody></table></div>
   <button type="button" class="more" id="more" hidden></button>
   <div class="note notes" id="lbnote"></div>
+</div></section>
+
+<section id="clinical" hidden><div class="wrap">
+  <div class="head"><h2>Does it beat clinical data?</h2>
+  <p class="lede">Before a biopsy for single-cell sequencing is worth it, a model has to beat what is already in the patient's chart. Here the clinical fields each public cohort releases are scored on the same folds, with no sequencing data at all.</p></div>
+  <div class="clin"><div class="csum" id="csum"></div><div>
+    <div class="legend" id="cleg"></div><div class="crows" id="crows"></div>
+    <p class="note" id="cnote"></p></div></div>
 </div></section>
 
 <section id="findings"><div class="wrap">
@@ -537,7 +569,7 @@ $("#dlg").addEventListener("click", e => { if (e.target === $("#dlg")) $("#dlg")
 function mix(a, b, t){ return a.map((x, i) => Math.round(x + (b[i] - x) * t)); }
 const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
 function renderDuels(R){
-  let top = R.rowsAll.slice(0, 7).map(r => r.m); for (const m of [PROP, PB]) if (m && !top.includes(m) && R.rowsAll.some(r => r.m === m)) top.push(m);
+  let top = R.rowsAll.slice(0, 7).map(r => r.m); for (const m of [PROP, PB, byId.clinical]) if (m && !top.includes(m) && R.rowsAll.some(r => r.m === m)) top.push(m);
   const hm = $("#hm"), n = top.length, idx = R.set.idx, frag = document.createDocumentFragment(); hm.style.gridTemplateColumns = `minmax(130px,190px) repeat(${n}, minmax(40px,1fr))`;
   if (!state.pair || !top.includes(state.pair[0]) || !top.includes(state.pair[1])) state.pair = PROP && PB && top.includes(PROP) && top.includes(PB) ? [PROP, PB] : [top[0], top[1]];
   const bg = hex(css("--surface2")), win = hex(css("--eosin")), lose = hex(css("--hema"));
@@ -569,6 +601,35 @@ function renderHeat(out, set){
   for (const r of top){ const rl = el("div", "rl"), d = el("i", "dot"); d.style.setProperty("--c", famc(r.m)); rl.append(d, r.m.name + " (" + r.m.space + ")"); rl.title = r.m.name; if (r.m.proposed) rl.style.fontWeight = "700"; frag.append(rl);
     for (const i of cols){ const v = r.m.auc[i], c = el("div", "cell"); c.style.background = heatColor(v); hover(c, () => tipNodes(r.m.name, [[C[i].name, v == null ? "not run yet" : f3(v)]])); frag.append(c); } }
   h.replaceChildren(frag); $("#ramp").style.background = `linear-gradient(90deg, ${heatColor(.5)}, ${heatColor(.75)}, ${heatColor(1)})`;
+}
+
+/* ---------- against clinical data ---------- */
+/* One foundation-model row for all cohorts, the best placed on the leaderboard, so that nothing is picked per cohort. */
+function renderClinical(){
+  const cl = byId.clinical, info = D.clinical || {}; if (!cl) return;
+  const keep = { set: state.set, sort: state.sort, metric: state.metric }, mt0 = MT; Object.assign(state, { set: "all", sort: "r", metric: "auroc" }); MT = METRICS.auroc;
+  const R = ranking().rowsAll.map(r => r.m).filter(m => m !== cl && ALL.every(i => cl.auc[i] == null || m.auc[i] != null)), TOP = R[0], fm = R.find(m => m.fam === "fm"); Object.assign(state, keep); MT = mt0; if (!fm || !TOP) return;
+  const idx = ALL.filter(i => cl.auc[i] != null && TOP.auc[i] != null), kind = i => (info[C[i].id] || {}).kind || "", gap = i => TOP.auc[i] - cl.auc[i];
+  const three = [[cl, "Clinical only"], [fm, "Foundation model"], [TOP, "Top method"]], wins = idx.filter(i => gap(i) > 0).length;
+  const sum = (title, ix, text, key) => { const a = el("article", key ? "key" : ""), box = el("div", "bars"); a.append(el("h3", null, title));
+    for (const [m, lab] of three){ const v = mean(ix.map(i => m.auc[i])), t = el("span", "bt"), b = el("i"); b.style.width = Math.max(1, (v - .5) / .5 * 100) + "%"; b.style.setProperty("--c", m === cl ? "var(--ink)" : famc(m)); t.append(b); box.append(el("span", "bl", lab), t, el("span", "num", f2(v))); }
+    a.append(box, el("p", null, text)); return a; };
+  const lab = idx.filter(i => kind(i) === "labs"), stg = idx.filter(i => kind(i) === "stage"), pre = idx.filter(i => C[i].group === "response" && C[i].timing === "pre"), S = [];
+  const lead = i => { const x = ((info[C[i].id] || {}).ci || {})[TOP.id]; return !x ? "" : x[0] > 0 ? "The top method's lead is clear: its 95% interval over patients excludes zero." : x[1] < 0 ? "Clinical data are clearly ahead." : "The top method's lead is not clear: its 95% interval over patients includes zero."; };
+  S.push(sum(`All ${idx.length} cohorts with clinical fields`, idx, `The top method scores higher than the clinical fields on ${wins} of them. Most release little more than age and sex.`));
+  for (const i of lab) S.push(sum("With routine labs", [i], `${C[i].name}, ${C[i].patients} patients: age, BMI, comorbidities and day-0 blood tests. ${lead(i)}`, true));
+  for (const i of stg) S.push(sum("With tumour stage", [i], `${C[i].name}, ${C[i].patients} patients: age, sex, smoking, histology and stage before treatment. ${lead(i)}${C[i].timing === "post" ? " The tumours were sampled after treatment." : ""}`, true));
+  if (pre.length >= 3) S.push(sum("Response, sampled before treatment", pre, `${pre.length} cohorts, the setting where a prediction could change care. None of them releases stage or labs.`));
+  $("#csum").replaceChildren(...S);
+  const lg = $("#cleg"); lg.replaceChildren(...three.map(([m, t]) => { const s = el("span"), k = el("i", "mk" + (m === cl ? " cl" : "")); if (m !== cl) k.style.setProperty("--c", famc(m)); s.append(k, m === cl ? t : `${m === fm ? "Best-ranked foundation model" : t} (${m.name})`); return s; }));
+  const lo = Math.min(.3, ...idx.flatMap(i => three.map(x => x[0].auc[i]))), pct = v => (v - lo) / (1 - lo) * 100 + "%", rows = idx.slice().sort((a, b) => gap(a) - gap(b)).map(i => {
+    const r = el("div", "crow" + (kind(i) ? " key" : "")), n = el("div"), t = el("div", "trk"), u = el("u"), s = el("s"); n.append(el("b", null, C[i].name), el("small", null, ((info[C[i].id] || {}).fields || []).join(", ")));
+    u.style.left = pct(.5); const a = cl.auc[i], b = TOP.auc[i]; s.style.left = pct(Math.min(a, b)); s.style.width = Math.abs(a - b) / (1 - lo) * 100 + "%"; s.style.setProperty("--c", b >= a ? famc(TOP) : "var(--ink)"); t.append(u, s);
+    for (const m of [fm, TOP, cl]){ const k = el("i", "mk" + (m === cl ? " cl" : "")); k.style.left = pct(m.auc[i]); if (m !== cl) k.style.setProperty("--c", famc(m)); t.append(k); }
+    hover(r, () => tipNodes(C[i].name, three.map(([m, l]) => [l, f3(m.auc[i])]).concat([["patients", String(C[i].patients)]]))); r.append(n, t, el("span", "num", `${f2(a)} \u2192 ${f2(b)}`)); return r; });
+  $("#crows").replaceChildren(...rows);
+  $("#cnote").textContent = `AUROC on each cohort, ordered from clinical data furthest ahead to the top method furthest ahead. Figures at the right: clinical only \u2192 top method. Dashed line: chance. ${C.length - idx.length} cohorts release no usable clinical field.`;
+  $("#clinical").hidden = false;
 }
 
 /* ---------- findings ---------- */
@@ -670,7 +731,7 @@ function init(){
   $("#more").onclick = () => { state.all = !state.all; renderLB(); };
   $("#morec").onclick = () => { cardsAll = !cardsAll; renderCards(); };
   let nw = NARROW(); addEventListener("resize", () => { if (NARROW() !== nw){ nw = NARROW(); renderFindings(); } });
-  renderLB(); renderFindings(); renderLandscape(); renderCards();
+  renderLB(); renderClinical(); renderFindings(); renderLandscape(); renderCards();
   new MutationObserver(() => { renderLB(); }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
 }
 
