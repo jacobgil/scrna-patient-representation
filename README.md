@@ -26,7 +26,7 @@ table is [`benchmark/leaderboard.csv`](benchmark/leaderboard.csv). The table bel
 | 2 | Multi-resolution blocks (from the maintainers) (`ours_v3`) | From the maintainers | 35 / 35 | 0.719 | 29.3 |
 | 3 | All simple blocks, late fusion (`simple_all+f`) | Simple baselines | 35 / 35 | 0.710 | 36.2 |
 | 4 | Geneformer V2-104M, <cls> embedding, per-cell MLP, averaged (`geneformer_v2cls~cellmlp`) | Foundation models | 35 / 35 | 0.714 | 37.9 |
-| 5 | All simple blocks, one model (`simple_all`) | Simple baselines | 34 / 35 | 0.704 | 38.7 |
+| 5 | All simple blocks, one model (`simple_all`) | Simple baselines | 34 / 35 | 0.704 | 38.8 |
 | 6 | Geneformer V2-104M, per-cell MLP, averaged (`geneformer_v2~cellmlp`) | Foundation models | 35 / 35 | 0.708 | 40.7 |
 | 7 | Multi-resolution blocks (dense only), TabPFN (`ours_v1+tabpfn`) | From the maintainers | 35 / 35 | 0.711 | 41.1 |
 | 8 | Max-pooling network (`mil_max@uce33`) | Foundation models | 27 / 35 | 0.707 | 41.3 |
@@ -38,7 +38,7 @@ table is [`benchmark/leaderboard.csv`](benchmark/leaderboard.csv). The table bel
 | 14 | Mean per cell type + composition, late fusion (`ctpca_fc+f`) | Simple baselines | 35 / 35 | 0.698 | 44.4 |
 | 15 | DTFD-MIL (`mil_dtfd`) | Bag-of-cells networks | 34 / 35 | 0.701 | 44.9 |
 
-107 methods with results on at least 18 of 35 cohorts are ranked; 123 methods are on the page. Snapshot of 2026-12-31 05:12.
+107 methods with results on at least 18 of 35 cohorts are ranked; 123 methods are on the page. Snapshot of 2026-12-31 07:12.
 <!-- leaderboard:end -->
 
 Read this table with the limitations below in mind: cohorts are small, differences between neighbouring rows are mostly
