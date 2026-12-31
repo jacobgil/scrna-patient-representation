@@ -207,7 +207,21 @@ for c in HERO:
             pts.append([int(v) for i in ix for v in (np.clip(Z[i, 0] * 60, -120, 120), np.clip(Z[i, 1] * 60, -120, 120), int(np.flatnonzero(top == z['types'][i])[0]) if z['types'][i] in top else 4)])
         hero.append(dict(id=c, name=C[c][0], task=C[c][3], y=[int(v) for v in y], score=[round(float(v), 3) for v in sc], cells=pts))
     except Exception as e: print('hero skipped', c, type(e).__name__, e)
-out = dict(hero=hero, proposed=PROPOSED, built=pd.Timestamp.now().strftime('%Y-%m-%d %H:%M'), rows=int(d.cohort.isin(coh).sum()), fits=int(d.cohort.isin(coh).sum()) * 5, cohorts=cohorts, methods=meths, all_methods=int(mu.shape[1]))
+# ---- clinical fields per cohort, and the patient-level interval of the maintainers' methods' lead over them where stage or labs exist ----
+def clinical_info():
+    sys.path.insert(0, os.getcwd()); from spr import protocol as PR
+    LABS = {'crp', 'ldh', 'd_dimer', 'creatinine', 'lymphocytes', 'neutrophils', 'monocytes'}; UP = {'bmi': 'BMI', 'cmv': 'CMV status', 'sofa': 'SOFA score', 'cart_type': 'CAR-T type'}; info = {}
+    for c in coh:
+        f = f'runs/clinical/{c}.csv'
+        if not os.path.exists(f) or 'clinical' not in mu.columns or pd.isna(mu.loc[c, 'clinical']): continue
+        k = list(pd.read_csv(f, nrows=1).columns[2:]); kind = 'labs' if LABS & set(k) else 'stage' if any('stage' in x for x in k) else ''
+        names = ['age' if x == 'birth_year' else UP.get(x, x.replace('_', ' ')) for x in k if x not in LABS] + (['routine labs'] if kind == 'labs' else []); info[c] = dict(fields=names, kind=kind)
+        if not kind: continue
+        z = np.load(f'runs/splits/{c}.npz'); info[c]['ci'] = {}
+        for m in MAINT:
+            if os.path.exists(f'results/oof/{c}/{m}.npy'): r = PR.paired(c, m, 'clinical', z['y'], z['groups'], n_boot=1000); info[c]['ci'][m] = [round(r['lo'], 4), round(r['hi'], 4)]
+    return info
+out = dict(clinical=clinical_info(), hero=hero, proposed=PROPOSED, built=pd.Timestamp.now().strftime('%Y-%m-%d %H:%M'), rows=int(d.cohort.isin(coh).sum()), fits=int(d.cohort.isin(coh).sum()) * 5, cohorts=cohorts, methods=meths, all_methods=int(mu.shape[1]))
 open('site/data.js', 'w').write('window.DATA = ' + json.dumps(out, separators=(',', ':')) + ';\n')
 print(len(cohorts), 'cohorts', len(meths), 'methods shown of', mu.shape[1], '| patients', sum(c['patients'] for c in cohorts), 'cells', sum(c['cells'] or 0 for c in cohorts), '| bytes', os.path.getsize('site/data.js'))
 print('not shown:', sorted(set(mu.columns) - {m['id'] for m in meths}))
