@@ -1,11 +1,11 @@
 {
  "exported": "2026-12-31 01:11",
  "cohorts": 35,
- "methods": 167,
- "methods_on_page": 123,
- "cohort_method_pairs": 4821,
- "result_rows": 77015,
- "leaderboard_rows": 107,
+ "methods": 171,
+ "methods_on_page": 127,
+ "cohort_method_pairs": 4947,
+ "result_rows": 78905,
+ "leaderboard_rows": 111,
  "leaderboard_min_cohorts": 18,
  "megabytes": {
   "splits": 0.3,

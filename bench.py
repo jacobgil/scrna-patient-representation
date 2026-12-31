@@ -18,6 +18,8 @@ Method names
                         trees on cells with in-fold gene selection | scSLIDE with its PLS step fitted on the training cells
   cna, scslide, scitd   label-free published representations, blocks written by samplerep2_extra.py
   ours_v4               ours_v3 plus mil_max and mil_abmil as two more members of the vote (spr/hybrid_net.py)
+  fissure+f, meniscus_fissure+f, fissure_v4, meniscus_fissure_v4
+                        FISSURE multiscale clustering and Meniscus count-physics blocks (spr/fissure_meniscus.py; fissure_meniscus_extra.py)
   pca_tail, ours_v3t    5th/95th percentile of each principal component over the sample's cells (tail_extra.py), alone | as one more block of ours_v3
   ctgene_de, ctpath, ctpath+f, finestate_gene_de, finestate_gene+f, ctgene_pair
                         cell type x gene families with in-fold selection (spr/ctgene.py; tables written by ctgene_extra.py)
@@ -60,6 +62,8 @@ def main():
         try:
             if m in ('ctgene_de', 'ctpath', 'ctpath+f', 'finestate_gene_de', 'finestate_gene+f', 'ctgene_pair'):   # cell type x gene families on the tables of ctgene_extra.py (rules in spr/ctgene.py; pre-specified, run once)
                 from spr import ctgene as CG; CG.run(name, m, y, g, rp); continue
+            if m in ('fissure_v4', 'meniscus_fissure_v4'):
+                from spr import fissure_meniscus as FM_; FM_.run_v4(name, m, y, g, rp or 10); continue
             if m == 'ours_v3t':                             # ours_v3 plus the tail block of tail_extra.py as one more dense member (pre-specified, run once)
                 R = R or reps(D); sp_ = [D['genes.all'], D['ct_pseudobulk.ct_pb'], D['states.all']]
                 PR.evaluate(name, m, PR.fp_hybrid(R['ours_v1'] + R['pca_tail'], sp_, y, g), y, g, n); continue

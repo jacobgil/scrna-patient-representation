@@ -22,23 +22,23 @@ table is [`benchmark/leaderboard.csv`](benchmark/leaderboard.csv). The table bel
 <!-- leaderboard:start -->
 | Rank | Method | Family | Cohorts | Mean AUROC | Average rank |
 |---|---|---|---|---|---|
-| 1 | Blocks + bag networks (from the maintainers) (`ours_v4`) | From the maintainers | 35 / 35 | 0.720 | 28.8 |
-| 2 | Multi-resolution blocks (from the maintainers) (`ours_v3`) | From the maintainers | 35 / 35 | 0.719 | 29.3 |
-| 3 | All simple blocks, late fusion (`simple_all+f`) | Simple baselines | 35 / 35 | 0.710 | 36.3 |
-| 4 | Geneformer V2-104M, <cls> embedding, per-cell MLP, averaged (`geneformer_v2cls~cellmlp`) | Foundation models | 35 / 35 | 0.714 | 37.9 |
-| 5 | All simple blocks, one model (`simple_all`) | Simple baselines | 34 / 35 | 0.704 | 38.8 |
-| 6 | Geneformer V2-104M, per-cell MLP, averaged (`geneformer_v2~cellmlp`) | Foundation models | 35 / 35 | 0.708 | 40.8 |
-| 7 | Multi-resolution blocks (dense only), TabPFN (`ours_v1+tabpfn`) | From the maintainers | 35 / 35 | 0.711 | 41.1 |
-| 8 | Max-pooling network (`mil_max@uce33`) | Foundation models | 27 / 35 | 0.707 | 41.3 |
-| 9 | Pseudobulk, random forest (`pseudobulk+rf`) | Simple baselines | 35 / 35 | 0.703 | 42.6 |
-| 10 | Attention MIL (`mil_abmil`) | Bag-of-cells networks | 35 / 35 | 0.705 | 43.1 |
-| 11 | UCE 33-layer, per-cell MLP, averaged (`uce33~cellmlp`) | Foundation models | 27 / 35 | 0.706 | 43.2 |
-| 12 | Gated attention MIL (`mil_gated`) | Bag-of-cells networks | 34 / 35 | 0.702 | 44.4 |
-| 13 | Mean per cell type + composition, late fusion (`ctpca_fc+f`) | Simple baselines | 35 / 35 | 0.698 | 44.5 |
-| 14 | All simple blocks, TabPFN (`simple_all+tabpfn`) | Simple baselines | 35 / 35 | 0.697 | 44.5 |
-| 15 | DTFD-MIL (`mil_dtfd`) | Bag-of-cells networks | 34 / 35 | 0.701 | 45.0 |
+| 1 | Meniscus + FISSURE + cell & bag networks (`meniscus_fissure_v4`) | Published sample representations | 31 / 35 | 0.737 | 25.0 |
+| 2 | FISSURE multiscale blocks + bag networks (`fissure_v4`) | Published sample representations | 32 / 35 | 0.734 | 27.4 |
+| 3 | FISSURE multiscale blocks, late fusion (`fissure+f`) | Published sample representations | 32 / 35 | 0.735 | 30.2 |
+| 4 | Blocks + bag networks (from the maintainers) (`ours_v4`) | From the maintainers | 35 / 35 | 0.720 | 30.8 |
+| 5 | Meniscus + FISSURE blocks, late fusion (`meniscus_fissure+f`) | Published sample representations | 31 / 35 | 0.730 | 31.3 |
+| 6 | Multi-resolution blocks (from the maintainers) (`ours_v3`) | From the maintainers | 35 / 35 | 0.719 | 31.3 |
+| 7 | All simple blocks, late fusion (`simple_all+f`) | Simple baselines | 35 / 35 | 0.710 | 38.8 |
+| 8 | Geneformer V2-104M, <cls> embedding, per-cell MLP, averaged (`geneformer_v2cls~cellmlp`) | Foundation models | 35 / 35 | 0.714 | 40.3 |
+| 9 | All simple blocks, one model (`simple_all`) | Simple baselines | 34 / 35 | 0.704 | 41.4 |
+| 10 | Geneformer V2-104M, per-cell MLP, averaged (`geneformer_v2~cellmlp`) | Foundation models | 35 / 35 | 0.708 | 43.3 |
+| 11 | Multi-resolution blocks (dense only), TabPFN (`ours_v1+tabpfn`) | From the maintainers | 35 / 35 | 0.711 | 44.0 |
+| 12 | Max-pooling network (`mil_max@uce33`) | Foundation models | 27 / 35 | 0.707 | 44.3 |
+| 13 | Pseudobulk, random forest (`pseudobulk+rf`) | Simple baselines | 35 / 35 | 0.703 | 45.2 |
+| 14 | Attention MIL (`mil_abmil`) | Bag-of-cells networks | 35 / 35 | 0.705 | 45.9 |
+| 15 | UCE 33-layer, per-cell MLP, averaged (`uce33~cellmlp`) | Foundation models | 27 / 35 | 0.706 | 46.1 |
 
-107 methods with results on at least 18 of 35 cohorts are ranked; 123 methods are on the page. Snapshot of 2026-12-31 01:11.
+111 methods with results on at least 18 of 35 cohorts are ranked; 127 methods are on the page. Snapshot of 2026-12-31 01:11.
 <!-- leaderboard:end -->
 
 Read this table with the limitations below in mind: cohorts are small, differences between neighbouring rows are mostly
