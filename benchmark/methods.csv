@@ -70,14 +70,17 @@ mil_max~tuned,"Max-pooling network, tuned",mil,Bag-of-cells networks,PCA,Bag-of-
 mil_mean@path,Mean-pooling network,mil,Bag-of-cells networks,PCA + pathways,Bag-of-cells network on PCA + pathways.,True,False,34,0.6991294117647059,0.6828613309215146
 mil_trans,Transformer MIL,mil,Bag-of-cells networks,PCA,Bag-of-cells network on PCA.,True,False,34,0.7089911764705883,0.6913032587200522
 pca_tail,Tails of cells,simple,Simple baselines,PCA,5th and 95th percentile of each of the 30 principal components over a patient's cells.,True,False,34,0.6918117647058825,0.6696329592192276
+precise,PRECISE,mil,Bag-of-cells networks,genes,Boosted trees on cells with gene selection inside the fold; cell predictions averaged.,True,False,34,0.6970882352941178,0.6801848876482249
 pseudobulk+gb,"Pseudobulk, boosted trees",simple,Simple baselines,genes,Gradient boosting in place of logistic regression.,True,False,34,0.6588294117647058,0.651906221199437
 pumap_ctfc+f,"Parametric UMAP, per cell type + composition, late fusion",samplerep,Published sample representations,PCA,,True,False,34,0.6958235294117646,0.6887328642319261
 pumap_mean,"Parametric UMAP, mean of cells",samplerep,Published sample representations,PCA,Mean of a learned 2-D-style embedding.,True,False,34,0.6293823529411765,0.6176580637608776
 sc_cloudpred,CloudPred,mil,Bag-of-cells networks,PCA,Bag-of-cells network on PCA.,True,False,34,0.6574882352941177,0.6508664544670297
 sc_hier_cta,Hierarchical cell-type attention,mil,Bag-of-cells networks,PCA,Bag-of-cells network on PCA.,True,False,34,0.6852823529411763,0.671136523680236
 sc_hier_ha,Hierarchical attention,mil,Bag-of-cells networks,PCA,Bag-of-cells network on PCA.,True,False,34,0.6766882352941177,0.6631117861587903
+sc_scrat,ScRAT,mil,Bag-of-cells networks,PCA,Bag-of-cells network on PCA.,True,False,34,0.6829294117647059,0.6800217449829831
 scitd,scITD-style tensor factors,samplerep,Published sample representations,genes,Tucker decomposition of patient x cell type x gene.,True,False,34,0.6646117647058823,0.6515800759819524
 scslide,scSLIDE,samplerep,Published sample representations,PCA,"Landmark-density embedding, label-free form.",True,False,34,0.7075764705882353,0.6867375572085092
+scslide_pls,scSLIDE + PLS,samplerep,Published sample representations,PCA + genes,Landmark-density embedding with its supervised step fitted inside the fold.,True,False,34,0.6857588235294118,0.6674532657507168
 scvi_census_ct,"scVI (Census 2024-02-12), mean per cell type",fm,Foundation models,scVI (Census 2024-02-12),"Mean of the cell embeddings within each cell type, concatenated.",True,False,34,0.659385294117647,0.6482605463367567
 scvi_census_ctfc+f,"scVI (Census 2024-02-12), mean per cell type + composition, late fusion",fm,Foundation models,scVI (Census 2024-02-12),"One classifier per cell type and one for composition, predictions averaged.",True,False,34,0.6701735294117648,0.6713296709832759
 scvi_census_mean,"scVI (Census 2024-02-12), mean of cells",fm,Foundation models,scVI (Census 2024-02-12),Mean of the cell embeddings.,True,False,34,0.6562058823529413,0.6451278590279578
@@ -91,9 +94,6 @@ ctpath+f,"Cell type x pathway, one model per cell type",simple,Simple baselines,
 finestate_gene+f,"Fine cell state x gene, one model per state",simple,Simple baselines,genes,"Mean expression of 200 genes in 32 and 64 data-driven cell states, one classifier per state, predictions combined.",True,False,33,0.656739393939394,0.6530562255359665
 finestate_gene_de,"Fine cell state x gene, differential selection",simple,Simple baselines,genes,"As the cell type x gene row, with 32 and 64 data-driven cell states in place of cell types and 200 genes.",True,False,33,0.6593454545454545,0.6476284570742651
 pca_mean+tabpfn,"Mean of cells, TabPFN",simple,Simple baselines,PCA,"TabPFN v2, a pretrained tabular model, in place of logistic regression; library defaults, no tuning.",True,False,33,0.6919787878787877,0.6601579383513037
-precise,PRECISE,mil,Bag-of-cells networks,genes,Boosted trees on cells with gene selection inside the fold; cell predictions averaged.,True,False,32,0.700678125,0.68346075858823
-sc_scrat,ScRAT,mil,Bag-of-cells networks,PCA,Bag-of-cells network on PCA.,True,False,32,0.687440625,0.6841416880536435
-scslide_pls,scSLIDE + PLS,samplerep,Published sample representations,PCA + genes,Landmark-density embedding with its supervised step fitted inside the fold.,True,False,32,0.690203125,0.6713785240307791
 geneformer_v1_ct,"Geneformer V1-10M, mean per cell type",fm,Foundation models,Geneformer V1-10M,"Mean of the cell embeddings within each cell type, concatenated.",True,False,30,0.6040333333333332,0.5952661645158845
 geneformer_v1_ctfc+f,"Geneformer V1-10M, mean per cell type + composition, late fusion",fm,Foundation models,Geneformer V1-10M,"One classifier per cell type and one for composition, predictions averaged.",True,False,30,0.6533800000000001,0.6517712398533846
 geneformer_v1_mean,"Geneformer V1-10M, mean of cells",fm,Foundation models,Geneformer V1-10M,Mean of the cell embeddings.,True,False,30,0.6400266666666667,0.6273290496130145
