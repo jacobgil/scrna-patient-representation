@@ -116,6 +116,16 @@ seed = repeat (`spr/protocol.py`, `get_splits`).
 Scores are decision values for most methods, not probabilities, and are not guaranteed to be on one scale across folds; use
 ranks, or per-fold metrics, when combining methods. Method ids contain `+`, `~` and `@`; the file name is the id.
 
+## clinical/ — clinical fields per sample
+
+`clinical/<cohort>.csv`, rows in the order of `splits/<cohort>.csv`: `sample`, `patient` and the clinical fields known at
+sampling that the public deposit releases (method `clinical`). 27 of the 35 cohorts have at least one field, 18 have both age
+and sex, one has routine blood tests (`covid_slowikowski_2026`) and one has tumour stage before treatment (`nsclc_liu_2025`).
+Tables are shipped for 23 cohorts; the four listed in `tools/features_not_redistributed.txt` are held back, their scores are in
+`oof/`. Which field comes from which file is in `prep/configs/clinical.json`. Ages, BMI and lab values released as bands are
+given as the middle of the band, an open band as its bound, in the units of the source. Empty = not recorded. Technical fields
+(batch, site, tissue, time point) and anything derived from the outcome are left out.
+
 ## features/ — patient-level tables, no cells needed
 
 Feature tables are shipped for 31 of the 35 cohorts. The cohorts listed in `tools/features_not_redistributed.txt` are held back until the licence of their source is confirmed; their splits, labels and out-of-fold scores are here, and the tables can be rebuilt with `prep/` and `build_blocks.py`.

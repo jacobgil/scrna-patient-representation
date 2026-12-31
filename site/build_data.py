@@ -99,6 +99,7 @@ MORE = {
  'scitd': 'Builds a patient x cell type x gene tensor of pseudobulk and factorises it (Tucker decomposition) into donor scores.',
  'precise': 'Gives every cell its patient\'s label, selects genes inside the fold, trains boosted trees on cells, and averages cell predictions per patient.',
  'kme': 'Maps every cell through random Fourier features and averages, which approximates a kernel mean embedding of the patient\'s cell distribution.',
+ 'clinical': 'The bar a single-cell method has to beat to be worth a biopsy. Uses whatever the public deposit records about the patient at sampling, with the standard classifier. Most cohorts release only age and sex; one has routine blood tests (COVID, Slowikowski) and one has tumour stage before treatment (NSCLC, Liu). It is therefore weaker than what a clinician would have.',
  'qc': 'Number of cells, sequencing depth, detected genes and mitochondrial fraction per patient. No biology. A cohort where this row scores well has a technical confound.',
 }
 FMMORE = {'Geneformer V2-104M, <cls> embedding': 'The same frozen Geneformer V2-104M checkpoint, with the cell embedding read from the <cls> token, which is the default of the authors\' extraction code for V2, in place of the mean over gene tokens.',
@@ -148,6 +149,7 @@ NAMED = {  # id: (name, family, input space, one-line description)
  'best10_genes': ('Best 10 genes', 'simple', 'genes', 'Ten genes chosen inside each training fold.'),
  'best10_ctgenes': ('Best 10 cell type x gene features', 'simple', 'genes', 'Ten features chosen inside each training fold.'),
  'best10_any': ('Best 10 features of any kind', 'simple', 'genes', 'Ten features from genes, cell type x gene, states and composition, chosen inside each training fold.'),
+ 'clinical': ('Clinical variables only', 'simple', 'none', 'No sequencing data: the clinical fields each deposit releases per patient, such as age, sex, comorbidities, stage, treatment or routine labs. Fields differ by cohort, and 8 cohorts release none.'),
  'qc': ('Quality metrics only', 'simple', 'none', 'Cell count, depth and similar technical covariates. A method near this row has learned nothing biological.'),
  'pca~cellmlp': ('Per-cell MLP, averaged', 'mil', 'PCA', 'Each cell is given its patient\'s label; cell predictions are averaged.'),
  'ours_v4': ('Blocks + bag networks', 'blocks', 'PCA + genes', 'The multi-resolution blocks vote with two more members, a max-pooling and an attention-pooling network over the patient\'s cells. Each member\'s weight is set inside the training folds. Rules were fixed before the first run.'),

@@ -1,0 +1,50 @@
+sample,patient,age,sex,ethnicity
+Rep_C_1001,Rep_C_1001,34.8,female,European American
+Rep_C_1002,Rep_C_1002,79.6,male,
+Rep_C_1003,Rep_C_1003,43.6,female,
+Rep_C_1005,Rep_C_1005,83.4,male,Pacific Islander
+Rep_C_1006,Rep_C_1006,71.9,female,Asian
+Rep_C_1007,Rep_C_1007,55.3,male,Asian
+Rep_C_1012,Rep_C_1012,41.1,male,Hispanic or Latin
+Rep_C_1014,Rep_C_1014,58.6,male,Pacific Islander
+Rep_C_1015,Rep_C_1015,73.4,male,European American
+Rep_C_1018,Rep_C_1018,67.1,male,Asian
+Rep_C_1023,Rep_C_1023,68.8,male,European American
+Rep_C_1025,Rep_C_1025,73.2,male,European American
+Rep_C_1026,Rep_C_1026,45.5,female,European American
+Rep_C_1029,Rep_C_1029,90.0,female,African American
+Rep_C_1031,Rep_C_1031,44.2,male,
+Rep_C_1033,Rep_C_1033,41.2,male,Hispanic or Latin
+Rep_C_1036,Rep_C_1036,31.4,male,Hispanic or Latin
+Rep_C_1037,Rep_C_1037,65.0,male,Hispanic or Latin
+Rep_C_1038,Rep_C_1038,61.4,female,Asian
+Rep_C_1043,Rep_C_1043,55.3,female,Asian
+Rep_C_1044,Rep_C_1044,73.9,male,European American
+Rep_C_1047,Rep_C_1047,48.3,female,European American
+Rep_C_1050,Rep_C_1050,55.0,male,Hispanic or Latin
+Rep_C_1051,Rep_C_1051,63.3,male,
+Rep_C_1052,Rep_C_1052,37.9,female,European American
+Rep_C_1053,Rep_C_1053,63.1,female,Hispanic or Latin
+Rep_C_1054,Rep_C_1054,25.8,male,European American
+Rep_C_1055,Rep_C_1055,62.4,male,Hispanic or Latin
+Rep_C_1057,Rep_C_1057,60.5,female,European American
+Rep_C_1059,Rep_C_1059,71.9,male,Hispanic or Latin
+Rep_C_1060,Rep_C_1060,44.1,male,Hispanic or Latin
+Rep_C_1064,Rep_C_1064,44.6,male,Hispanic or Latin
+Rep_C_1072,Rep_C_1072,47.2,male,
+Rep_C_1078,Rep_C_1078,43.1,male,Hispanic or Latin
+Rep_C_1093,Rep_C_1093,37.5,male,European American
+Rep_C_1094,Rep_C_1094,39.3,female,Hispanic or Latin
+Rep_C_1095,Rep_C_1095,33.3,male,Hispanic or Latin
+Rep_C_1107,Rep_C_1107,42.9,male,Hispanic or Latin
+Rep_C_1109,Rep_C_1109,82.7,male,European American
+Rep_C_1111,Rep_C_1111,59.7,male,European American
+Rep_C_1113,Rep_C_1113,62.8,male,Asian
+Rep_C_1130,Rep_C_1130,86.2,male,Asian
+Rep_C_1131,Rep_C_1131,90.0,female,Asian
+Rep_C_1143,Rep_C_1143,74.5,male,Hispanic or Latin
+Rep_C_1148,Rep_C_1148,63.7,male,Asian
+Rep_C_1149,Rep_C_1149,58.6,male,
+Rep_C_1151,Rep_C_1151,66.0,male,Hispanic or Latin
+Rep_C_1154,Rep_C_1154,53.4,male,Hispanic or Latin
+Rep_C_1161,Rep_C_1161,75.3,female,Hispanic or Latin
