@@ -38,7 +38,7 @@ table is [`benchmark/leaderboard.csv`](benchmark/leaderboard.csv). The table bel
 | 14 | All simple blocks, TabPFN (`simple_all+tabpfn`) | Simple baselines | 36 / 36 | 0.698 | 45.3 |
 | 15 | Gated attention MIL (`mil_gated`) | Bag-of-cells networks | 36 / 36 | 0.703 | 45.4 |
 
-108 methods with results on at least 18 of 36 cohorts are ranked; 124 methods are on the page. Snapshot of 2027-01-01 15:32.
+108 methods with results on at least 18 of 36 cohorts are ranked; 124 methods are on the page. Snapshot of 2027-01-01 17:32.
 <!-- leaderboard:end -->
 
 Read this table with the limitations below in mind: cohorts are small, differences between neighbouring rows are mostly
