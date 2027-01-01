@@ -1,0 +1,85 @@
+sample,patient,age,sex,education,APOE4
+M1TX_201007_159_A01,H20.33.013,90+ years old,male,12 to 15 years,N
+M1TX_201007_165_B01,H20.33.012,90+ years old,female,16 to 18 years,N
+M1TX_201007_173_A01,H20.33.011,90+ years old,female,16 to 18 years,Y
+M1TX_201014_155_D01,H20.33.016,90+ years old,female,12 to 15 years,N
+M1TX_201014_160_C01,H20.33.015,78 to 89 years old,male,16 to 18 years,N
+M1TX_201014_164_B01,H20.33.014,78 to 89 years old,female,16 to 18 years,N
+M1TX_201022_163_A01,H20.33.017,65 to 77 years old,male,12 to 15 years,N
+M1TX_201022_167_E01,H20.33.018,78 to 89 years old,female,19 to 21 years,Y
+M1TX_201022_169_E01,H20.33.019,78 to 89 years old,female,12 to 15 years,Y
+M1TX_201104_155_F01,H20.33.020,78 to 89 years old,male,12 to 15 years,Y
+M1TX_210218_155_G01,H19.33.004,78 to 89 years old,female,16 to 18 years,N
+M1TX_210218_163_A01,H21.33.001,78 to 89 years old,male,19 to 21 years,N
+M1TX_210226_102_B01,H20.33.029,90+ years old,female,12 to 15 years,N
+M1TX_210226_105_C01,H20.33.031,78 to 89 years old,female,12 to 15 years,N
+M1TX_210309_101_G01,H20.33.025,90+ years old,male,12 to 15 years,N
+M1TX_210309_104_H01,H20.33.008,90+ years old,female,16 to 18 years,Y
+M1TX_210310_172_E01,H20.33.039,90+ years old,female,12 to 15 years,N
+M1TX_210316_102_F01,H20.33.002,90+ years old,female,12 to 15 years,N
+M1TX_210316_104_C01,H20.33.004,78 to 89 years old,male,12 to 15 years,Y
+M1TX_210316_109_C01,H21.33.014,90+ years old,male,12 to 15 years,N
+M1TX_210322_110_A01,H21.33.023,90+ years old,male,12 to 15 years,N
+M1TX_210322_116_C01,H21.33.011,78 to 89 years old,female,16 to 18 years,N
+M1TX_210405_103_H01,H20.33.043,78 to 89 years old,male,19 to 21 years,Y
+M1TX_210405_105_C01,H21.33.007,78 to 89 years old,female,19 to 21 years,N
+M1TX_210708_101_C01,H21.33.028,65 to 77 years old,male,16 to 18 years,N
+M1TX_210708_104_E01,H21.33.029,78 to 89 years old,male,16 to 18 years,Y
+M1TX_210708_106_G01,H20.33.032,90+ years old,male,16 to 18 years,N
+M1TX_210709_151_B01,H21.33.027,90+ years old,male,16 to 18 years,Y
+M1TX_210709_159_E01,H20.33.030,78 to 89 years old,female,16 to 18 years,Y
+M1TX_210712_151_H01,H21.33.033,78 to 89 years old,female,12 to 15 years,Y
+M1TX_210712_155_G01,H21.33.035,90+ years old,female,12 to 15 years,N
+M1TX_210713_103_A01,H20.33.034,78 to 89 years old,female,16 to 18 years,N
+M1TX_210713_106_D01,H20.33.044,78 to 89 years old,male,19 to 21 years,N
+M1TX_210713_107_E01,H20.33.041,90+ years old,female,16 to 18 years,N
+M1TX_210720_153_B01,H21.33.038,78 to 89 years old,female,12 to 15 years,N
+M1TX_210720_157_D01,H21.33.034,90+ years old,female,16 to 18 years,Y
+M1TX_210809_153_B01,H20.33.038,90+ years old,female,16 to 18 years,N
+M1TX_210811_167_G01,H21.33.005,90+ years old,male,16 to 18 years,N
+M1TX_210816_151_B01,H20.33.046,90+ years old,male,19 to 21 years,N
+M1TX_210816_155_C01,H21.33.040,78 to 89 years old,male,16 to 18 years,Y
+M1TX_210816_161_E01,H21.33.043,90+ years old,female,16 to 18 years,N
+M1TX_210914_153_B01,H21.33.010,90+ years old,female,12 to 15 years,N
+M1TX_210914_157_C01,H21.33.044,78 to 89 years old,female,12 to 15 years,N
+M1TX_211014_151_B01,H21.33.045,90+ years old,female,12 to 15 years,Y
+M1TX_211014_155_C01,H21.33.047,90+ years old,male,19 to 21 years,N
+M1TX_211014_157_F01,H21.33.046,90+ years old,male,16 to 18 years,N
+M2TX_210226_204_G01,H20.33.035,90+ years old,female,16 to 18 years,N
+M2TX_210304_211_D01,H20.33.040,90+ years old,male,12 to 15 years,N
+M2TX_210305_202_A01,H21.33.002,65 to 77 years old,female,16 to 18 years,Y
+M2TX_210305_205_F01,H21.33.004,90+ years old,male,16 to 18 years,N
+M2TX_210305_207_C01,H20.33.024,90+ years old,male,19 to 21 years,N
+M2TX_210309_202_A01,H20.33.027,90+ years old,female,16 to 18 years,N
+M2TX_210309_206_B01,H20.33.001,78 to 89 years old,male,16 to 18 years,N
+M2TX_210309_208_C01,H21.33.003,78 to 89 years old,male,16 to 18 years,N
+M2TX_210316_201_D01,H20.33.036,90+ years old,female,12 to 15 years,N
+M2TX_210316_207_H01,H21.33.006,90+ years old,male,16 to 18 years,Y
+M2TX_210322_202_D01,H21.33.016,90+ years old,female,19 to 21 years,N
+M2TX_210322_205_E01,H21.33.013,90+ years old,female,19 to 21 years,Y
+M2TX_210322_208_A01,H21.33.021,90+ years old,male,12 to 15 years,N
+M2TX_210329_202_F01,H21.33.022,78 to 89 years old,female,12 to 15 years,N
+M2TX_210329_206_E01,H21.33.012,90+ years old,female,19 to 21 years,Y
+M2TX_210407_212_D01,H21.33.020,78 to 89 years old,male,19 to 21 years,N
+M2TX_210407_256_D01,H21.33.015,90+ years old,male,12 to 15 years,N
+M2TX_210407_268_E01,H21.33.019,65 to 77 years old,male,12 to 15 years,N
+M2TX_210414_207_B01,H20.33.037,90+ years old,female,19 to 21 years,N
+M2TX_210414_267_F01,H21.33.018,78 to 89 years old,female,19 to 21 years,N
+M2TX_210426_201_A01,H21.33.008,90+ years old,female,16 to 18 years,N
+M2TX_210426_203_B01,H21.33.009,65 to 77 years old,female,16 to 18 years,Y
+M2TX_210426_206_C01,H21.33.017,90+ years old,female,16 to 18 years,N
+M2TX_210504_204_E01,H20.33.026,65 to 77 years old,female,12 to 15 years,Y
+M2TX_210505_202_A01,H20.33.033,65 to 77 years old,male,16 to 18 years,N
+M2TX_210505_205_B01,H20.33.005,90+ years old,female,12 to 15 years,N
+M2TX_210505_208_C01,H20.33.028,90+ years old,female,12 to 15 years,N
+M2TX_210624_205_D01,H21.33.025,78 to 89 years old,female,19 to 21 years,N
+M2TX_210624_209_F01,H21.33.030,78 to 89 years old,male,16 to 18 years,Y
+M2TX_210701_251_A01,H21.33.026,90+ years old,female,16 to 18 years,Y
+M2TX_210701_255_C01,H21.33.031,78 to 89 years old,male,16 to 18 years,Y
+M2TX_210701_259_E01,H20.33.045,65 to 77 years old,female,16 to 18 years,Y
+M2TX_210720_201_E01,H21.33.042,90+ years old,female,12 to 15 years,Y
+M2TX_210720_204_G01,H21.33.041,90+ years old,female,12 to 15 years,N
+M2TX_210720_207_C01,H21.33.036,90+ years old,female,12 to 15 years,N
+M2TX_210727_201_A01,H21.33.032,90+ years old,female,16 to 18 years,N
+M2TX_210727_205_C01,H21.33.039,78 to 89 years old,female,12 to 15 years,N
+M2TX_210727_207_E01,H21.33.037,78 to 89 years old,female,16 to 18 years,N
