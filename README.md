@@ -38,7 +38,7 @@ table is [`benchmark/leaderboard.csv`](benchmark/leaderboard.csv). The table bel
 | 14 | Mean per cell type + composition, late fusion (`ctpca_fc+f`) | Simple baselines | 35 / 35 | 0.698 | 44.8 |
 | 15 | CLAM (`mil_clam`) | Bag-of-cells networks | 35 / 35 | 0.698 | 44.9 |
 
-108 methods with results on at least 18 of 35 cohorts are ranked; 124 methods are on the page. Snapshot of 2026-12-31 17:20.
+108 methods with results on at least 18 of 35 cohorts are ranked; 124 methods are on the page. Snapshot of 2027-01-01 05:39.
 <!-- leaderboard:end -->
 
 Read this table with the limitations below in mind: cohorts are small, differences between neighbouring rows are mostly
