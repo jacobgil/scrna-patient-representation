@@ -22,23 +22,23 @@ table is [`benchmark/leaderboard.csv`](benchmark/leaderboard.csv). The table bel
 <!-- leaderboard:start -->
 | Rank | Method | Family | Cohorts | Mean AUROC | Average rank |
 |---|---|---|---|---|---|
-| 1 | Blocks + bag networks (from the maintainers) (`ours_v4`) | From the maintainers | 36 / 36 | 0.722 | 28.8 |
-| 2 | Multi-resolution blocks (from the maintainers) (`ours_v3`) | From the maintainers | 36 / 36 | 0.720 | 29.2 |
+| 1 | Blocks + bag networks (from the maintainers) (`ours_v4`) | From the maintainers | 36 / 36 | 0.722 | 28.7 |
+| 2 | Multi-resolution blocks (from the maintainers) (`ours_v3`) | From the maintainers | 36 / 36 | 0.720 | 29.1 |
 | 3 | All simple blocks, late fusion (`simple_all+f`) | Simple baselines | 36 / 36 | 0.711 | 36.9 |
 | 4 | Geneformer V2-104M, <cls> embedding, per-cell MLP, averaged (`geneformer_v2cls~cellmlp`) | Foundation models | 36 / 36 | 0.716 | 37.3 |
-| 5 | All simple blocks, one model (`simple_all`) | Simple baselines | 36 / 36 | 0.705 | 39.1 |
-| 6 | Geneformer V2-104M, per-cell MLP, averaged (`geneformer_v2~cellmlp`) | Foundation models | 36 / 36 | 0.710 | 40.1 |
+| 5 | All simple blocks, one model (`simple_all`) | Simple baselines | 36 / 36 | 0.705 | 39.0 |
+| 6 | Geneformer V2-104M, per-cell MLP, averaged (`geneformer_v2~cellmlp`) | Foundation models | 36 / 36 | 0.710 | 40.0 |
 | 7 | Multi-resolution blocks (dense only), TabPFN (`ours_v1+tabpfn`) | From the maintainers | 36 / 36 | 0.712 | 42.0 |
-| 8 | Max-pooling network (`mil_max@uce33`) | Foundation models | 29 / 36 | 0.705 | 42.8 |
-| 9 | Pseudobulk, random forest (`pseudobulk+rf`) | Simple baselines | 36 / 36 | 0.704 | 43.1 |
-| 10 | Mean per cell type + composition, late fusion (`ctpca_fc+f`) | Simple baselines | 36 / 36 | 0.700 | 44.2 |
-| 11 | Attention MIL (`mil_abmil`) | Bag-of-cells networks | 36 / 36 | 0.704 | 44.7 |
-| 12 | UCE 33-layer, per-cell MLP, averaged (`uce33~cellmlp`) | Foundation models | 29 / 36 | 0.704 | 45.0 |
-| 13 | UCE 4-layer, per-cell MLP, averaged (`uce4~cellmlp`) | Foundation models | 36 / 36 | 0.700 | 45.1 |
-| 14 | All simple blocks, TabPFN (`simple_all+tabpfn`) | Simple baselines | 36 / 36 | 0.698 | 45.1 |
-| 15 | Gated attention MIL (`mil_gated`) | Bag-of-cells networks | 36 / 36 | 0.703 | 45.3 |
+| 8 | Pseudobulk, random forest (`pseudobulk+rf`) | Simple baselines | 36 / 36 | 0.704 | 43.0 |
+| 9 | Mean per cell type + composition, late fusion (`ctpca_fc+f`) | Simple baselines | 36 / 36 | 0.700 | 44.1 |
+| 10 | Max-pooling network (`mil_max@uce33`) | Foundation models | 30 / 36 | 0.702 | 44.4 |
+| 11 | Attention MIL (`mil_abmil`) | Bag-of-cells networks | 36 / 36 | 0.704 | 44.6 |
+| 12 | UCE 4-layer, per-cell MLP, averaged (`uce4~cellmlp`) | Foundation models | 36 / 36 | 0.700 | 45.1 |
+| 13 | All simple blocks, TabPFN (`simple_all+tabpfn`) | Simple baselines | 36 / 36 | 0.698 | 45.1 |
+| 14 | Gated attention MIL (`mil_gated`) | Bag-of-cells networks | 36 / 36 | 0.703 | 45.3 |
+| 15 | DTFD-MIL (`mil_dtfd`) | Bag-of-cells networks | 36 / 36 | 0.702 | 45.7 |
 
-108 methods with results on at least 18 of 36 cohorts are ranked; 124 methods are on the page. Snapshot of 2027-01-01 11:30.
+108 methods with results on at least 18 of 36 cohorts are ranked; 124 methods are on the page. Snapshot of 2027-01-01 13:31.
 <!-- leaderboard:end -->
 
 Read this table with the limitations below in mind: cohorts are small, differences between neighbouring rows are mostly
